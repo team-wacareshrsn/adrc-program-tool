@@ -1,11 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Case Manager Program Determination Tool</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Case manager screening tool for long-term care, caregiver, Medicare savings, Social Security disability, food, energy, housing and transportation programs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -263,6 +261,14 @@ input:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0
 .tip{font-size:13px;padding:8px 11px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line)}
 .tip b{color:var(--accent)}
 .formnote{font-size:13px;padding:8px 11px;border-radius:8px;background:var(--enr-bg);border:1px solid var(--enr-line);color:var(--fg)}
+/* SSI / SSDI at a glance (12/6/2026) */
+.ssabox{margin:0 0 10px;padding:12px 14px;border-radius:10px;background:var(--enr-bg);border:1px solid var(--enr-line);color:var(--fg)}
+.ssabox .ssat{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--enr);margin-bottom:4px}
+.ssabox .ssah{margin:0;font-weight:700;font-size:15px;line-height:1.4}
+.ssabox ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.ssabox li+li{margin-top:2px}
+.ssabox .ssag{margin-top:8px;font-size:13.5px}
+.ssabox .ssag b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .formnote b{color:var(--enr)}
 .notebox{margin:0 22px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .notebox summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--accent)}
@@ -1047,6 +1053,71 @@ function evaluate(c) {
       tip: !is65 && c.ssdi && ssdiM < 24 ? L("ALS and end-stage renal disease have earlier Medicare start dates.", "ELA y enfermedad renal en etapa terminal tienen fechas de inicio de Medicare más tempranas.") : null });
   }
 
+  /* ===== SSI / SSDI AT A GLANCE (user approved wording 12/6/2026) =====
+     One plain-language summary of the two results. Concurrent benefits: SSA Red Book (concurrent example:
+     SSDI − $20 = countable income, subtracted from the SSI federal benefit rate); SSI applicants must apply for
+     other benefits: SSA Handbook 2117, 20 CFR 416.210(a); SSDI five-month waiting period: USA.gov.
+     Shown only for clients 65+, disabled, blind, or already getting SSI or SSDI. */
+  let ssa = null;
+  if (is65 || c.disabled || c.blind || c.ssi || c.ssdi) {
+    const sR = R.find(r => r.id === "ssi").status, tR = R.find(r => r.id === "ssdi").status;
+    const word = s => ({ likely: L("May get it", "Podría recibirlo"), possible: L("Need to check", "Hay que verificar"),
+                         no: L("Not likely", "No es probable"), enrolled: L("Gets it now", "Ya lo recibe") })[s];
+    let head;
+    if (sR === "enrolled" && tR === "enrolled") head = L("This client gets both SSI and SSDI.", "Este cliente recibe SSI y SSDI.");
+    else if (tR === "enrolled" && sR === "likely") head = L("This client gets SSDI now. They may also get SSI on top of it.", "Este cliente ya recibe SSDI. También podría recibir SSI además.");
+    else if (tR === "enrolled" && sR === "no") head = L("This client gets SSDI now. SSI is not likely.", "Este cliente ya recibe SSDI. SSI no es probable.");
+    else if (sR === "enrolled" && tR !== "no") head = L("This client gets SSI now. They may also get SSDI. Help them apply.", "Este cliente ya recibe SSI. También podría recibir SSDI. Ayúdele a solicitarlo.");
+    else if (sR === "enrolled") head = L("This client gets SSI now. SSDI is not likely.", "Este cliente ya recibe SSI. SSDI no es probable.");
+    else if (sR === "likely" && tR === "likely") head = L("Good news: this client may get BOTH SSI and SSDI. Help them apply for both.", "Buenas noticias: este cliente podría recibir AMBOS, SSI y SSDI. Ayúdele a solicitar los dos.");
+    else if (tR === "likely" && sR === "no") head = L("This client may get SSDI. SSI is not likely.", "Este cliente podría recibir SSDI. SSI no es probable.");
+    else if (sR === "likely" && tR === "no") head = L("This client may get SSI. SSDI is not likely.", "Este cliente podría recibir SSI. SSDI no es probable.");
+    else if (sR === "no" && tR === "no") head = L("This client is not likely to get SSI or SSDI.", "No es probable que este cliente reciba SSI ni SSDI.");
+    else head = L(`Not sure yet. Check the items below. SSI: ${word(sR)}. SSDI: ${word(tR)}.`, `Aún no se sabe. Revise lo siguiente. SSI: ${word(sR)}. SSDI: ${word(tR)}.`);
+
+    // "Why not" / "Check" lines — plain versions of the SSI and SSDI checks, with the client's numbers.
+    const why = [];
+    if (sR === "no" || sR === "possible") {
+      const no = t => why.push(L(`Why not SSI: ${t[0]}`, `Por qué no SSI: ${t[1]}`));
+      const chk = t => why.push(L(`Check SSI: ${t[0]}`, `Verifique SSI: ${t[1]}`));
+      if (!ssiCategory) d.age == null ? chk(["enter the client's age.", "ingrese la edad del cliente."])
+                                      : no(["they are under 65 and have no disability.", "tiene menos de 65 años y no tiene una discapacidad."]);
+      if (c.citizenship === "qualified") chk(["ask SSA. Most non-citizens can't get SSI.", "pregunte a SSA. La mayoría de los no ciudadanos no puede recibir SSI."]);
+      else if (!citizen) no(["SSI is only for U.S. citizens and some non-citizens.", "SSI es solo para ciudadanos y algunos no ciudadanos."]);
+      if (A > ssiAssetLim) no([`they have ${$f(A)} in savings and other assets. The limit is ${$f(ssiAssetLim)}.`, `tiene ${$f(A)} en ahorros y otros bienes. El límite es ${$f(ssiAssetLim)}.`]);
+      if (ssiCountable >= fbr) no([`their income is too high. SSA counts ${$f(ssiCountable)} a month; the limit is ${$f(fbr)}.`, `su ingreso es muy alto. SSA cuenta ${$f(ssiCountable)} al mes; el límite es ${$f(fbr)}.`]);
+      if (!(is65 || c.blind) && earned > sgaLim) no([`they earn ${$f(earned)} a month from work. Above ${$f(sgaLim)}, SSA does not count them as disabled.`, `gana ${$f(earned)} al mes trabajando. Arriba de ${$f(sgaLim)}, SSA no lo considera discapacitado.`]);
+    }
+    if (tR === "no" || tR === "possible") {
+      const no = t => why.push(L(`Why not SSDI: ${t[0]}`, `Por qué no SSDI: ${t[1]}`));
+      const chk = t => why.push(L(`Check SSDI: ${t[0]}`, `Verifique SSDI: ${t[1]}`));
+      if (!(c.disabled || c.blind)) no(["SSDI is only for people with a disability.", "SSDI es solo para personas con una discapacidad."]);
+      if (d.age == null) chk(["enter the client's age.", "ingrese la edad del cliente."]);
+      else if (d.age >= STD.fra) no([`at ${STD.fra} Social Security pays retirement instead of SSDI.`, `a los ${STD.fra} el Seguro Social paga jubilación en lugar de SSDI.`]);
+      if (c.credits === "no") no(["they have not worked long enough under Social Security.", "no ha trabajado el tiempo suficiente bajo el Seguro Social."]);
+      else if (c.credits !== "yes") chk(["find out if they worked long enough. Look at their Social Security statement (my Social Security account).", "averigüe si trabajó el tiempo suficiente. Revise su estado de cuenta del Seguro Social (cuenta my Social Security)."]);
+      if (earned > sgaLim) no([`they earn ${$f(earned)} a month from work. The limit is ${$f(sgaLim)}.`, `gana ${$f(earned)} al mes trabajando. El límite es ${$f(sgaLim)}.`]);
+    }
+
+    // "Good to know" tips — only the ones that apply.
+    const tips = [];
+    const ssiOpen = sR === "likely" || sR === "possible";
+    if (ssiOpen && tR !== "no" && tR !== "enrolled")
+      tips.push(L("Apply for SSDI too. SSA rule: anyone who applies for SSI must also apply for SSDI if they might get it.", "Solicite también SSDI. Regla de SSA: quien solicita SSI también debe solicitar SSDI si podría recibirlo."));
+    if (sR !== "no" && tR !== "no")
+      tips.push(d.married
+        ? L("SSDI lowers SSI. For a married client, ask Social Security how much.", "SSDI reduce el SSI. Para un cliente casado, pregunte al Seguro Social cuánto.")
+        : L(`SSDI lowers SSI. Each $1 of SSDI takes $1 off SSI (the first $20 doesn't count). If the SSDI check is ${$f(STD.ssi.fbrS + 20)} or more a month, SSI stops.`,
+            `SSDI reduce el SSI. Cada $1 de SSDI le quita $1 al SSI (los primeros $20 no cuentan). Si el cheque de SSDI es de ${$f(STD.ssi.fbrS + 20)} o más al mes, SSI se acaba.`));
+    if (sR !== "no" && tR !== "no" && tR !== "enrolled")
+      tips.push(L("SSI can start first. SSDI starts later (there is a 5-month wait). When SSDI starts, SSI goes down.", "SSI puede empezar primero. SSDI empieza después (hay una espera de 5 meses). Cuando empieza SSDI, el SSI baja."));
+    if (sR === "likely" && (tR === "likely" || tR === "possible"))
+      tips.push(L("The SSI amount shown is based on today's income. It will be lower once SSDI starts.", "El monto de SSI que se muestra se basa en el ingreso de hoy. Será menor cuando empiece SSDI."));
+
+    ssa = { title: L("SSI and SSDI at a glance", "SSI y SSDI de un vistazo"), head, why, tips,
+            tipsLabel: L("Good to know", "Para tener en cuenta"), ssi: sR, ssdi: tR };
+  }
+
   /* ===== MEDICARE SAVINGS ===== */
   const hasMedicare = d.onMedicare ? ck(true, c.medicare === "ab" ? L("Has Medicare Part A & B", "Tiene Medicare Parte A y B") : L("Has Medicare Part A", "Tiene Medicare Parte A"))
     : ck(false, L("Not enrolled in Medicare", "No está inscrito(a) en Medicare"));
@@ -1239,7 +1310,7 @@ function evaluate(c) {
   const pa = c.publicAssist || c.medicaid || c.ssi;
   add("stateid", [pa ? ck(true, L("Receives public assistance", "Recibe asistencia pública")) : ck(null, L("Must be receiving DSHS public assistance — eligible once enrolled", "Debe recibir asistencia pública de DSHS — elegible una vez inscrito(a)"))]);
 
-  return { results: R, derived: Object.assign(d, { ssiCountable, mnCountable, annual }) };
+  return { results: R, ssa, derived: Object.assign(d, { ssiCountable, mnCountable, annual }) };
 }
 
 if (typeof module !== "undefined") module.exports = { evaluate, STD, REVIEWS, setLang: l => { LANG = l; } };
@@ -1572,7 +1643,7 @@ function render(){
   $$('.dep[data-show="home"]').forEach(e => e.hidden = !c.ownsHome);
   $$('.dep[data-show="ssdi"]').forEach(e => e.hidden = !c.ssdi);
 
-  const { results, derived:d } = evaluate(c);
+  const { results, ssa, derived:d } = evaluate(c);
   $("#o-app").textContent = $f(d.applicant);
   $("#o-comb").textContent = $f(d.combined);
   $("#o-hh").textContent = $f(d.household);
@@ -1594,8 +1665,9 @@ function render(){
   let html = "";
   for (const cat of CATEGORIES) {
     const rs = results.filter(r => PROGRAMS[r.id].cat === cat.id && show(r)).sort((a,b) => order[a.status]-order[b.status]);
-    if (!rs.length) continue;
-    html += `<section class="cat"><h3><span>${esc(cat.name)}</span><span class="num">${rs.length}</span></h3>`;
+    const box = cat.id === "ssa" && ssa && (!statusFilter || rs.length) ? ssaBox(ssa) : "";   // SSI / SSDI at a glance (12/6/2026)
+    if (!rs.length && !box) continue;
+    html += `<section class="cat"><h3><span>${esc(cat.name)}</span><span class="num">${rs.length}</span></h3>` + box;
     for (const r of rs) {
       const p = PROGRAMS[r.id];
       html += `<details class="prog ${r.status}" data-id="${r.id}"${openSet.has(r.id)?" open":""}>
@@ -1617,7 +1689,7 @@ function render(){
   $("#soFar").innerHTML = `So far: <b>${counts.likely} likely</b> · <em>${counts.possible} to verify</em>`;
 
   // case note text — plain language, one idea per line, numbered so nothing runs together
-  lastText = buildNote(c, d, results);
+  lastText = buildNote(c, d, results, ssa);
   $("#notePreview").textContent = lastText;
 }
 
@@ -1626,7 +1698,14 @@ const UTIL = { tpu:"Tacoma Public Utilities", pse:"Puget Sound Energy (PSE)", pe
 const BUILT = { before1992:"Before 1992", after1992:"1992 or later", unknown:"Not known" };
 const HEAT = { working:"Working", broken:"Broken or not working", unknown:"Not known" };
 const MCARE = { none:"No", a:"Yes, Part A only", ab:"Yes, Part A and Part B" };
-function buildNote(c, d, results){
+// SSI / SSDI at a glance box (user approved wording 12/6/2026)
+function ssaBox(x){
+  return `<div class="ssabox" role="note"><div class="ssat">${esc(x.title)}</div><p class="ssah">${esc(x.head)}</p>`
+    + (x.why.length ? `<ul class="ssaw">${x.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "")
+    + (x.tips.length ? `<div class="ssag"><b>${esc(x.tipsLabel)}</b><ul>${x.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "")
+    + `</div>`;
+}
+function buildNote(c, d, results, ssa){
   const by = s => results.filter(r => r.status === s);
   const L = [], add = (...x) => L.push(...x), gap = () => L.push("");
   const name = r => PROGRAMS[r.id].name;
@@ -1645,6 +1724,13 @@ function buildNote(c, d, results){
   add(`   Electric / heat company: ${UTIL[c.utility] || ""}`);
   add(`   Home built: ${BUILT[c.yearBuilt] || "Not known"} · Heating system: ${HEAT[c.heater] || "Not known"}`); gap();
   add("PLEASE NOTE: This is a screening only. Each program makes the final decision.", "Dollar amounts are estimates based on the information entered.", "All income amounts are gross income (before taxes and deductions) unless a line says net income or disposable income. The word list at the end explains these terms."); gap();
+
+  if (ssa) {
+    add(ssa.title.toUpperCase(), `   ${ssa.head}`);
+    ssa.why.forEach(w => add(`   ${w}`));
+    if (ssa.tips.length) { add(`   ${ssa.tipsLabel}:`); ssa.tips.forEach(t => add(`      • ${t}`)); }
+    gap();
+  }
 
   let part = 0;
   const head = (title, n, explain) => { part++; add(`PART ${part}. ${title} (${n})`); if (explain) add(`   ${explain}`); gap(); };
@@ -1941,5 +2027,3 @@ renderLibrary(); renderGloss(); route(); render(); applyMode(false);
 
 </body>
 </html>
-
-</body></html>
