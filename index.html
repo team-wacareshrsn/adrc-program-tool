@@ -171,6 +171,8 @@ input:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0
 .credits{margin-top:4px;font-size:12.5px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .credits div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-top:1px solid var(--line)}
 .credits div:first-child{border-top:0;background:var(--surface-2);font-weight:700}
+.credits div span:last-child{text-align:right}
+.howto .ctab{margin:4px 11px 8px;font-size:12.5px;line-height:1.5}
 
 .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:13.5px;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);min-height:38px;text-decoration:none}
 .btn:hover{border-color:var(--muted)}
@@ -586,12 +588,15 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
               <label><input type="radio" name="credits" id="cr-u" value="unknown"><span>Unknown</span></label>
               <label><input type="radio" name="credits" id="cr-n" value="no"><span>No</span></label>
             </div>
-            <div class="credits" aria-label="Work credits needed by age at disability">
-              <div><span>Age when disabled</span><span>Credits needed</span></div>
-              <div><span>Before 24</span><span>6 in the last 3 years</span></div>
-              <div><span>24 to 31</span><span>Half the time since age 21</span></div>
-              <div><span>31 or older</span><span>20 in the last 10 years</span></div>
+            <div class="credits" aria-label="Work credits needed by age when the disability started">
+              <div><span>Age when the disability started</span><span>What they need</span></div>
+              <div><span>Under 24</span><span>6 credits in the 3 years before</span></div>
+              <div><span>24 to 30</span><span>Worked half the time since age 21</span></div>
+              <div><span>31 or older</span><span>20 credits in the 10 years before, plus enough total credits for their age</span></div>
             </div>
+            <details class="howto"><summary>How to count work credits</summary>
+              <div id="creditsHelp"></div>
+            </details>
           </div>
         </div>
       </fieldset>
@@ -767,6 +772,8 @@ const STD = {
   ssi:  { fbrS: 1029, fbrC: 1544, assetS: 2000, assetC: 3000, inst: 30 },
   sga:  { nonBlind: 1770, blind: 2950 },
   twp: 1270,
+  // Work credit (quarter of coverage): earnings for 1 credit, max 4 a year. 2027: SSA Federal Register notice (Oct 2026); 2026: SSA "How You Earn Credits".
+  credit: { year: 2027, amt: 1970, prevYear: 2026, prevAmt: 1890 },
   fra: 67,
   medicare: { partB: 209.40, partBDeductible: 292, partADeductible: 1776 }
 };
@@ -785,7 +792,7 @@ const REVIEWS = [
     changes: "January 1 (SSI-based amounts: special income level, MNIL, in-home allowances), April 1 (poverty-level amounts: QMB, SLMB, QI-1, MAC), July 1 (spousal amounts), October 1 (nursing facility rate, utility standard).",
     source: "HCA \"Washington Apple Health Income and Resource Standards\" (HCA 19-0096), hca.wa.gov/assets/free-or-low-cost/income-standards.pdf",
     provide: "The newest HCA Income and Resource Standards PDF (check the date in its title). January 2027: the version with the 1/1/2027 amounts." },
-  { id: "ssa", name: "Social Security (SSI payment, SGA, trial work month)", next: "2027-10-31",
+  { id: "ssa", name: "Social Security (SSI payment, SGA, trial work month, work credit amount)", next: "2027-10-31",
     changes: "Every January 1. SSA publishes the new amounts in October.",
     source: "SSA COLA fact sheet, ssa.gov/cola",
     provide: "The SSA COLA fact sheet for the coming year." },
@@ -1396,7 +1403,14 @@ function buildPrograms() {
   "ssdi": { cat: "ssa", name: L("SSDI — Social Security Disability Insurance", "SSDI — Seguro por Discapacidad del Seguro Social"),
     covers: L("Insurance benefit for workers who paid Social Security taxes and can no longer work. Amount depends on lifetime earnings. Spouse and children may also qualify.", "Beneficio para trabajadores que pagaron impuestos del Seguro Social y ya no pueden trabajar. El monto depende de sus ganancias. El cónyuge y los hijos también pueden calificar."),
     limits: [[L("Income / assets", "Ingresos / bienes"), L("No limits — based on work credits", "Sin límites — según créditos de trabajo")], [`SGA (${STD.ssaYear})`, L(`${$f(STD.sga.nonBlind)}/mo non-blind · ${$f(STD.sga.blind)}/mo blind`, `${$f(STD.sga.nonBlind)}/mes no ciego · ${$f(STD.sga.blind)}/mes ciego`)], [L("Trial work month", "Mes de trabajo de prueba"), L(`${$f(STD.twp)}/mo`, `${$f(STD.twp)}/mes`)]],
-    rules: [L("Disabled before age 24: 6 credits in the last 3 years", "Discapacidad antes de los 24: 6 créditos en los últimos 3 años"), L("Age 24–31: worked half the time between 21 and onset", "Edad 24–31: trabajó la mitad del tiempo entre los 21 y el inicio"), L("Age 31+: 20 credits in the last 10 years", "Edad 31+: 20 créditos en los últimos 10 años"), L("Medicare begins after 24 months of SSDI", "Medicare comienza después de 24 meses de SSDI")],
+    rules: [
+      L(`Work credits: a person earns up to 4 a year. 1 credit = ${$f(STD.credit.amt)} earned in ${STD.credit.year} (${$f(STD.credit.prevAmt)} in ${STD.credit.prevYear}). 4 credits = about 1 year of work.`, `Créditos de trabajo: se ganan hasta 4 al año. 1 crédito = ${$f(STD.credit.amt)} ganados en ${STD.credit.year} (${$f(STD.credit.prevAmt)} en ${STD.credit.prevYear}). 4 créditos = más o menos 1 año de trabajo.`),
+      L("Disability started before age 24: 6 credits (about 1½ years of work) in the 3 years before it started", "La discapacidad empezó antes de los 24: 6 créditos (más o menos 1½ años de trabajo) en los 3 años antes"),
+      L("Age 24 to 30: worked half the time between age 21 and when the disability started. Example: disabled at 27 → 3 years of work (12 credits) in the last 6 years", "Edad 24 a 30: trabajó la mitad del tiempo entre los 21 años y el inicio de la discapacidad. Ejemplo: discapacidad a los 27 → 3 años de trabajo (12 créditos) en los últimos 6 años"),
+      L("Age 31 or older: 20 credits (about 5 years of work) in the 10 years before the disability started, AND enough total credits for their age: 20 at ages 31–42, then 2 more for every 2 years (44: 22 … 60: 38), 40 at 62 or older", "Edad 31 o más: 20 créditos (más o menos 5 años de trabajo) en los 10 años antes de la discapacidad, Y suficientes créditos en total para su edad: 20 de los 31 a 42 años, luego 2 más por cada 2 años (44: 22 … 60: 38), 40 a los 62 o más"),
+      L("Legally blind: the \"recent work\" rules above don't apply. They only need 1 credit for each year after age 21 (at least 6)", "Ciego(a) legal: no aplican las reglas de \"trabajo reciente\". Solo necesita 1 crédito por cada año después de los 21 (mínimo 6)"),
+      L("Easiest way to check: the client's Social Security Statement at ssa.gov/myaccount shows their credits", "Forma más fácil: el estado de cuenta del Seguro Social del cliente en ssa.gov/myaccount muestra sus créditos"),
+      L("Medicare begins after 24 months of SSDI", "Medicare comienza después de 24 meses de SSDI")],
     notes: [L("Until 12/31/2026 the 2026 amounts apply: SGA $1,690 non-blind / $2,830 blind; trial work month $1,210.", "Hasta el 31/12/2026 aplican los montos de 2026: SGA $1,690 no ciego / $2,830 ciego; mes de trabajo de prueba $1,210."), L("Compassionate Allowances conditions are fast-tracked (ssa.gov/compassionateallowances).", "Las condiciones de Compassionate Allowances se tramitan más rápido (ssa.gov/compassionateallowances)."), L("Wounded Warriors and veterans rated 100% P&T get expedited processing.", "Wounded Warriors y veteranos con 100% P&T reciben trámite acelerado."), L("Appeal within 60 days of a denial notice.", "Apele dentro de 60 días del aviso de negación.")],
     apply: L("Apply at ssa.gov/disability or 1-800-772-1213 (TTY 1-800-325-0778). Average processing 6–8 months.", "Solicite en ssa.gov/disability o 1-800-772-1213 (TTY 1-800-325-0778). Trámite promedio 6–8 meses.") },
   "medicare": { cat: "ssa", name: "Medicare",
@@ -1870,9 +1884,27 @@ $("#catnav").innerHTML = CATEGORIES.map(c => `<button type="button" class="fbtn"
 $("#catnav").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) $("#cat-" + b.dataset.cat)?.scrollIntoView({ block:"start" }); });
 $("#libSearch").addEventListener("input", e => renderLibrary(e.target.value));
 
+/* ---------- work credits help (section 6; user 12/6/2026: plain wording) ---------- */
+// Sources: SSA "How You Earn Credits" / ssa.gov/credits; POMS RS 00301.150 (blind); SSA Federal Register notice for 2027.
+{
+  const C = STD.credit;
+  $("#creditsHelp").innerHTML = `
+    <p><b>What a credit is:</b> people earn work credits by working and paying Social Security tax. 1 credit = <b>${$f(C.amt)}</b> earned in ${C.year} (${$f(C.prevAmt)} in ${C.prevYear}). A person can earn up to <b>4 credits a year</b>. So <b>4 credits = about 1 year of work</b>.</p>
+    <p><b>Easiest way to check:</b> look at the client's Social Security Statement at <b>ssa.gov/myaccount</b>. It shows their credits.</p>
+    <p><b>How many they need</b> (use their age when the disability started):</p>
+    <ol>
+      <li><b>Under 24:</b> 6 credits (about 1½ years of work) in the 3 years before the disability started.</li>
+      <li><b>24 to 30:</b> count the years from age 21 to when the disability started. They need work in <b>half</b> of those years. <i>Example: disabled at 27 → 6 years since 21 → 3 years of work (12 credits) in those 6 years.</i></li>
+      <li><b>31 or older:</b> two things.<br>(1) 20 credits (about 5 years of work) in the <b>10 years before</b> the disability started, and<br>(2) enough credits <b>in total</b> (from any time in their life):</li>
+    </ol>
+    <div class="ctab">Age 31–42: <b>20</b> · 44: <b>22</b> · 46: <b>24</b> · 48: <b>26</b> · 50: <b>28</b> · 52: <b>30</b> · 54: <b>32</b> · 56: <b>34</b> · 58: <b>36</b> · 60: <b>38</b> · 62 or older: <b>40</b><br>Odd ages fall in between (for example, age 45 → 23).</div>
+    <p><b>Legally blind (any age):</b> skip the "recent work" rules above. They only need <b>1 credit for each year after age 21</b> (at least 6). <i>Example: blind at 35 → about 13 credits.</i></p>
+    <p><b>Then choose above:</b> Yes = they meet it · No = they don't · Unknown = not sure yet (the tool shows "Need to check").</p>`;
+}
+
 /* ---------- figures ---------- */
 const FIG = [
-  [`Social Security ${STD.ssaYear}`, "SSA", [["SSI federal payment — individual", $f(STD.ssi.fbrS)+"/mo"],["SSI federal payment — couple", $f(STD.ssi.fbrC)+"/mo"],["SSI resources — individual / couple", `${$f(STD.ssi.assetS)} / ${$f(STD.ssi.assetC)}`],["SGA — non-blind", $f(STD.sga.nonBlind)+"/mo"],["SGA — blind", $f(STD.sga.blind)+"/mo"],["Trial work month", $f(STD.twp)+"/mo"],["SSDI full retirement age", String(STD.fra)]]],
+  [`Social Security ${STD.ssaYear}`, "SSA", [["SSI federal payment — individual", $f(STD.ssi.fbrS)+"/mo"],["SSI federal payment — couple", $f(STD.ssi.fbrC)+"/mo"],["SSI resources — individual / couple", `${$f(STD.ssi.assetS)} / ${$f(STD.ssi.assetC)}`],["SGA — non-blind", $f(STD.sga.nonBlind)+"/mo"],["SGA — blind", $f(STD.sga.blind)+"/mo"],["Trial work month", $f(STD.twp)+"/mo"],["Work credit (1 of max. 4 a year)", `${$f(STD.credit.amt)} earned (${STD.credit.prevYear}: ${$f(STD.credit.prevAmt)})`],["SSDI full retirement age", String(STD.fra)]]],
   [`Medicare ${STD.medicareYear}`, "CMS 11/17/2026", [["Part B premium", $c(STD.medicare.partB)+"/mo"],["Part B deductible", $f(STD.medicare.partBDeductible)],["Part A inpatient deductible", $f(STD.medicare.partADeductible)],["Medicare via SSDI", "After 24 months"]]],
   ["Federal Poverty Level 2026", "HHS", [["1 person", `${$f(STD.fpl.base)}/yr · ${$f(STD.fpl.base/12)}/mo`],["2 people", `${$f(STD.fpl.base+STD.fpl.perPerson)}/yr · ${$f((STD.fpl.base+STD.fpl.perPerson)/12)}/mo`],["Each additional person", `+${$f(STD.fpl.perPerson)}/yr`],["200% FPL, 1 person (ORCA LIFT)", $f(STD.fpl.base*2/12)+"/mo"]]],
   ["COPES / nursing home Medicaid", "HCA 2026", [["Special income level (qualifies directly)", $f(STD.copes.sil)+"/mo"],["Upper income test", "up to ~"+$f(STD.copes.income)+" (state NF rate "+$f(STD.copes.nfRate)+" + "+$f(STD.copes.mnil)+")"],["Community spouse allowance", $f(STD.copes.spousal)+" – "+$c(STD.copes.spousalMax)],["Excess shelter / utility standard", `${$f(STD.copes.housingStd)} / ${$f(STD.copes.utilityStd)}`],["Spouse resource standard", $f(STD.copes.assetM)],["Married couple asset limit (spouse + client)", $f(STD.copes.assetM + STD.copes.applicantAsset)],["PNA in-home (single / with spouse)", `${$f(STD.copes.pnaInHome)} / ${$f(STD.copes.pnaInHomeCS)}`],["PNA ALF/AFH (ABD cash)", `${$c(STD.copes.pnaAfh)} (${$c(STD.copes.pnaAfhAbd)})`],["PNA nursing facility (ABD cash)", `${$c(STD.copes.pnaSnf)} (${$c(STD.copes.pnaSnfAbd)})`],["Home equity limit", $f(STD.copes.equity)]]],
