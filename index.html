@@ -118,13 +118,15 @@ fieldset{border:0;margin:0;padding:18px 0 4px;border-top:1px solid var(--line)}
 fieldset:first-of-type{border-top:0}
 legend{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);padding:0;margin-bottom:12px}
 legend .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;letter-spacing:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:start}
 .grid .full{grid-column:1/-1}
 @media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
 .field{display:grid;gap:6px;min-width:0}
 .field>label,.field>.lbl{font-weight:600;font-size:13.5px;color:var(--fg)}
 .hint{font-size:12.5px;color:var(--muted);line-height:1.4}
 input[type=text],input[type=number],select{width:100%;font:inherit;font-size:15px;color:var(--fg);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:9px 11px;min-height:42px}
+select{padding-right:8px}
+@media (max-width:380px){select{font-size:14px}}
 input:hover,select:hover{border-color:var(--muted)}
 input:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 25%,transparent)}
 .money{position:relative}
@@ -277,7 +279,8 @@ input:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0
 .notebox pre{margin:0;padding:12px 14px;border-top:1px solid var(--line);font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;color:var(--fg)}
 .meta{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 12px;font-size:13px}
 .meta dt{color:var(--muted);font-weight:600}
-.meta dd{margin:0}
+.meta dd{margin:0;overflow-wrap:anywhere}
+.card .apply,.card li,.card p{overflow-wrap:anywhere}
 .res-foot{padding:14px 22px 18px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
 .empty{padding:28px 22px;color:var(--muted);font-size:14px}
 
@@ -411,8 +414,8 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
 
 <section class="mast">
   <div class="wrap">
-    <div class="eyebrow">Case manager screening</div>
-    <h1>Case Manager Program Determination Tool</h1>
+    <div class="eyebrow">One screening · Every program</div>
+    <h1>Which programs can this client get?</h1>
     <p class="lede">Enter a client's household, income, resources and health details. The tool screens them against every program in the Program Library and shows which criteria are met, which fail, and which need verification.</p>
     <div class="facts">
       <span class="fact"><b class="num" id="factCount">30</b> programs screened</span>
@@ -461,9 +464,11 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
               <label><input type="radio" name="marital" id="mar-s" value="single"><span>Single</span></label>
               <label><input type="radio" name="marital" id="mar-m" value="married"><span>Married</span></label>
             </div></div>
-          <div class="field"><label for="hhSize">People in household</label><input type="number" id="hhSize" min="1" max="15" inputmode="numeric"><span class="hint">Used for Basic Food, LIHEAP, weatherization, TPU and ORCA LIFT limits.</span></div>
+          <div class="field"><label for="hhSize">People in household</label><input type="number" id="hhSize" min="1" max="15" inputmode="numeric"><span class="hint">Used for food benefits, heating bill help, home weatherization, the Tacoma Public Utilities discount and the reduced bus fare.</span>
+            <details class="howto"><summary>Who to count</summary><p>Count the client, their spouse, and <b>everyone else who lives in the same home</b> (children, relatives, others).</p><p>Each program may count people a little differently. The program will confirm.</p></details></div>
           <div class="field"><label for="citizenship">Citizenship / immigration</label>
-            <select id="citizenship"><option value="citizen">U.S. citizen</option><option value="qualified">Qualified non-citizen / lawful resident</option><option value="other">Other / undocumented</option></select></div>
+            <select id="citizenship"><option value="citizen">U.S. citizen</option><option value="qualified">Green card, COFA, Cuban/Haitian</option><option value="humanitarian">Refugee, asylee, parolee, TPS</option><option value="other">Other / undocumented</option></select>
+            <details class="howto"><summary>How to tell</summary><p><b>Green card:</b> the client has a "Permanent Resident Card." Choose the same answer for people from Micronesia, the Marshall Islands or Palau (called "COFA") and for Cuban or Haitian entrants.</p><p><b>Refugee, asylee, parolee, TPS:</b> people allowed to stay in the U.S. for safety reasons. TPS means "Temporary Protected Status." A 2025 federal law ended federal Apple Health for most of them on 10/1/2026 (this includes the programs that pay Medicare costs), and their Medicare and Extra Help are ending too. Washington still gives them food benefits through a state program.</p><p><b>Not sure?</b> Look at the client's immigration papers, or give the program the client's status and ask.</p></details></div>
         </div>
       </fieldset>
 
@@ -472,27 +477,27 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
         <p class="hint" style="margin:-4px 0 12px">Enter <b>gross</b> monthly amounts: the full amount <b>before</b> anything is taken out (taxes, Medicare premium, insurance, garnishments). For Social Security, use the monthly amount on the award letter <b>before</b> the Medicare Part B premium is taken out, not the amount deposited in the bank.</p>
         <div class="grid">
           <div class="field"><label for="earned">Client earned income</label><div class="money mo"><input type="number" id="earned" min="0" step="1" inputmode="decimal"></div><span class="hint">Money from working: wages, tips, and self-employment earnings. Gross, before taxes.</span></div>
-          <div class="field"><label for="unearned">Client unearned income</label><div class="money mo"><input type="number" id="unearned" min="0" step="1" inputmode="decimal"></div><span class="hint">Money not from working: Social Security, SSI, pension, VA, unemployment, interest. Gross amount.</span></div>
+          <div class="field"><label for="unearned">Client unearned income</label><div class="money mo"><input type="number" id="unearned" min="0" step="1" inputmode="decimal"></div><span class="hint">Money not from working: Social Security, SSI (Supplemental Security Income), pensions, veterans benefits, unemployment, interest. Gross amount.</span></div>
           <div class="field dep" data-show="married"><label for="spouseIncome">Spouse income</label><div class="money mo"><input type="number" id="spouseIncome" min="0" step="1" inputmode="decimal"></div></div>
           <div class="field"><label for="otherIncome">Other household members' income</label><div class="money mo"><input type="number" id="otherIncome" min="0" step="1" inputmode="decimal"></div><span class="hint">Gross income of anyone else living in the home. Counts only for programs that look at the whole household.</span></div>
         </div>
         <details class="howto" style="margin-top:12px"><summary>What these income words mean</summary>
           <dl class="defs">
             <dt>Gross income</dt><dd>The full amount <b>before</b> anything is taken out. Example (round numbers): Social Security is $1,420 a month, $200 is taken out for the Medicare premium, and $1,220 reaches the bank. Gross income is <b>$1,420</b>, not $1,220. This tool always asks for gross income.</dd>
-            <dt>Net income</dt><dd>What is left <b>after</b> taxes and the deductions a program allows. Each program decides its own deductions, so net income can differ from program to program. When a program uses net income (for example PSE HELP), the result says so.</dd>
+            <dt>Net income</dt><dd>What is left <b>after</b> taxes and the deductions a program allows. Each program decides its own deductions, so net income can differ from program to program. When a program uses net income (for example Puget Sound Energy's bill help program), the result says so.</dd>
             <dt>Earned income</dt><dd>Money from working: wages, tips, self-employment.</dd>
-            <dt>Unearned income</dt><dd>Money not from working: Social Security, SSI, pensions, VA benefits, unemployment, interest.</dd>
+            <dt>Unearned income</dt><dd>Money not from working: Social Security, SSI, pensions, veterans (VA) benefits, unemployment, interest.</dd>
             <dt>Countable income</dt><dd>The part of income a program actually counts, after it subtracts amounts it ignores. Example (SSI and Medically Needy): the first $20 of any income is not counted, and for wages the first $65 and half of the rest are not counted. The tool does this math for you where it applies.</dd>
             <dt>Client / Combined / Household income</dt><dd><b>Client</b> = the client's own income. <b>Combined</b> = client + spouse. <b>Household</b> = everyone who lives in the home. Each program says which one it uses; the boxes below show all three.</dd>
             <dt>Annual income</dt><dd>Monthly gross income × 12. Used for property tax relief.</dd>
-            <dt>Disposable income (property tax)</dt><dd>Used only for property tax relief. Annual income of the client, spouse and anyone who co-owns and lives in the home, <b>minus</b> certain costs the state worksheet allows (the Combined Disposable Income Worksheet, form DOR 63-0036). It is usually lower than gross income.</dd>
+            <dt>Disposable income (property tax)</dt><dd>Used only for property tax relief. Annual income of the client, spouse and anyone who co-owns and lives in the home, <b>minus</b> certain costs the state worksheet allows (the state Department of Revenue's "Combined Disposable Income Worksheet," form 63-0036). It is usually lower than gross income.</dd>
           </dl>
         </details>
         <dl class="calc" aria-live="polite">
           <div><dt>Client</dt><dd id="o-app">$0</dd></div>
           <div><dt>Combined</dt><dd id="o-comb">$0</dd></div>
           <div><dt>Household</dt><dd id="o-hh">$0</dd></div>
-          <div><dt>Annual hh</dt><dd id="o-ann">$0</dd></div>
+          <div><dt>Household, yearly</dt><dd id="o-ann">$0</dd></div>
         </dl>
       </fieldset>
 
@@ -507,16 +512,16 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
           <label class="tg dep" data-show="home"><input type="checkbox" id="propTaxExempt"><span class="t">Has senior/disabled property tax exemption</span></label>
         </div>
         <div class="grid dep" data-show="home" style="margin-top:12px">
-          <div class="field"><label for="homeValue">Assessed home value</label><div class="money"><input type="number" id="homeValue" min="0" step="1000" inputmode="decimal"></div></div>
-          <div class="field"><label for="homeEquity">Home equity</label><div class="money"><input type="number" id="homeEquity" min="0" step="1000" inputmode="decimal"></div><span class="hint">Value minus mortgages and liens</span></div>
+          <div class="field"><label for="homeValue">Assessed home value</label><div class="money"><input type="number" id="homeValue" min="0" step="1000" inputmode="decimal"></div><span class="hint">Where to find it: on the client's yearly <b>property tax bill</b> from the county. Or look it up online: open the <a href="https://www.piercecountywa.gov/2281/GIS-Map-Applications" target="_blank" rel="noopener">county's property search page</a>, click the button that says <b>"Parcel Search"</b>, and type the home's address.</span></div>
+          <div class="field"><label for="homeEquity">Home equity</label><div class="money"><input type="number" id="homeEquity" min="0" step="1000" inputmode="decimal"></div><span class="hint">What the home is worth, minus what is still owed on it (mortgage or other loans against the home).</span></div>
         </div>
         <div class="grid" style="margin-top:12px">
           <div class="field"><label for="yearBuilt">Year the home was built</label>
             <select id="yearBuilt"><option value="unknown">Don't know</option><option value="before1992">Before 1992</option><option value="after1992">1992 or later</option></select>
-            <span class="hint">Pierce County Weatherization currently serves homes built before 1992. Renters can answer too.</span></div>
+            <span class="hint">The county's weatherization program (help making a home warmer and cheaper to heat) currently serves homes built before 1992. Renters can answer too. Not sure? Ask the client, or choose "Don't know".</span></div>
           <div class="field"><label for="heater">Heating system</label>
             <select id="heater"><option value="unknown">Don't know</option><option value="working">Working</option><option value="broken">Broken or not working</option></select>
-            <span class="hint">Used for Pierce County Home Electrification (they can't replace a working furnace).</span></div>
+            <span class="hint">Used for the county program that replaces a broken heater with electric heat. They can't replace a heater that still works.</span></div>
         </div>
       </fieldset>
 
@@ -526,36 +531,36 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
           <label class="tg"><input type="checkbox" id="disabled"><span class="t">Disabling condition<small>Expected to last 12+ months or result in death</small></span></label>
           <label class="tg"><input type="checkbox" id="blind"><span class="t">Legally blind</span></label>
           <label class="tg"><input type="checkbox" id="caregiver"><span class="t">Has unpaid caregiver<small>40+ hours per week</small></span></label>
-          <label class="tg"><input type="checkbox" id="cal"><span class="t">Compassionate Allowance condition<small>e.g. ALS, aggressive cancers</small></span></label>
-          <label class="tg"><input type="checkbox" id="veteran"><span class="t">Veteran 100% P&amp;T or Wounded Warrior</span></label>
+          <label class="tg"><input type="checkbox" id="cal"><span class="t">Has a very serious illness on Social Security's fast-track list<small>Called "Compassionate Allowances." For example ALS (Lou Gehrig's disease) or some fast-growing cancers. <a href="https://www.ssa.gov/compassionateallowances/" target="_blank" rel="noopener">See the list on Social Security's website</a></small></span></label>
+          <label class="tg"><input type="checkbox" id="veteran"><span class="t">Veteran with a 100% disability rating from Veterans Affairs that is "Permanent and Total"<small>Or a "Wounded Warrior": seriously injured while on active military duty</small></span></label>
         </div>
         <div class="grid" style="margin-top:14px">
-          <div class="field full"><span class="lbl" id="l-nfloc">Meets nursing facility level of care (NFLOC)?</span>
+          <div class="field full"><span class="lbl" id="l-nfloc">Needs the level of care a nursing home gives? <span class="hint">(agency papers call this "NFLOC")</span></span>
             <div class="seg" role="radiogroup" aria-labelledby="l-nfloc">
               <label><input type="radio" name="nfloc" id="nf-y" value="yes"><span>Yes</span></label>
               <label><input type="radio" name="nfloc" id="nf-p" value="pending"><span>Not assessed yet</span></label>
               <label><input type="radio" name="nfloc" id="nf-n" value="no"><span>No</span></label>
             </div>
-            <details class="howto"><summary>How a client meets NFLOC</summary>
-              <p>DSHS decides this with the CARE assessment. The client needs to meet <b>any one</b> of these:</p>
+            <details class="howto"><summary>How to tell</summary>
+              <p>The state (DSHS, the Department of Social and Health Services) decides this with an in-person needs check called the "CARE assessment." The client needs <b>any one</b> of these:</p>
               <ol>
-                <li>Needs <b>daily nursing care</b> from (or supervised by) an RN or LPN.</li>
+                <li>Needs <b>daily nursing care</b> from a licensed nurse (or care a nurse oversees).</li>
                 <li>Needs <b>supervision or setup help</b> with <b>3 or more</b> daily activities.</li>
                 <li>Needs <b>hands-on help</b> from one person with <b>2 or more</b> daily activities.</li>
                 <li>Has <b>memory or thinking problems</b> that need supervision (confusion, memory loss, poor decisions, wandering) <b>and</b> needs help with <b>1</b> daily activity.</li>
               </ol>
-              <p>Daily activities (ADLs): eating, toileting, bathing, moving in and out of bed or a chair, moving in bed, walking, taking medications.</p>
-              <p>Used for COPES, MAC and TSOA. Rule: WAC 388-106-0355.</p>
+              <p>Daily activities: eating, using the toilet, bathing, getting in and out of bed or a chair, moving in bed, walking, taking medications.</p>
+              <p>This answer is used for in-home and assisted-living care paid by Medicaid (COPES) and for the two caregiver-support programs (MAC and TSOA). State rule: WAC 388-106-0355.</p>
             </details></div>
           <div class="field"><label for="setting">Care setting sought</label>
-            <select id="setting"><option value="inhome">In-home care</option><option value="afh">Adult family home / assisted living</option><option value="snf">Nursing facility (SNF)</option><option value="undecided">Undecided — compare all</option><option value="none">No paid care needed</option></select></div>
+            <select id="setting"><option value="inhome">In-home care</option><option value="afh">Adult family home, assisted living</option><option value="snf">Nursing home</option><option value="undecided">Undecided — compare all</option><option value="none">No paid care needed</option></select></div>
         </div>
       </fieldset>
 
       <fieldset data-step="5">
         <legend><span class="step">5</span>Current coverage &amp; benefits</legend>
         <div class="grid">
-          <div class="field full"><span class="lbl" id="l-medicare">Medicare</span>
+          <div class="field full"><span class="lbl" id="l-medicare">Medicare <span class="hint">(federal health insurance for people 65+ or on disability. Part A = hospital, Part B = doctor visits)</span></span>
             <div class="seg" role="radiogroup" aria-labelledby="l-medicare">
               <label><input type="radio" name="medicare" id="mc-n" value="none"><span>None</span></label>
               <label><input type="radio" name="medicare" id="mc-a" value="a"><span>Part A only</span></label>
@@ -563,16 +568,21 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
             </div></div>
         </div>
         <div class="toggles" style="margin-top:12px">
-          <label class="tg"><input type="checkbox" id="medicaid"><span class="t">On Medicaid CN / ABP<small>Apple Health categorically needy or MAGI</small></span></label>
-          <label class="tg"><input type="checkbox" id="mspEnrolled"><span class="t">In a Medicare Savings Program<small>QMB, SLMB or QI-1</small></span></label>
-          <label class="tg"><input type="checkbox" id="ssi"><span class="t">Receiving SSI</span></label>
-          <label class="tg"><input type="checkbox" id="ssdi"><span class="t">Receiving SSDI</span></label>
-          <label class="tg"><input type="checkbox" id="publicAssist"><span class="t">Other DSHS public assistance<small>Cash aid, Basic Food</small></span></label>
-          <label class="tg"><input type="checkbox" id="adaCard"><span class="t">Has ADA paratransit card</span></label>
-          <label class="tg"><input type="checkbox" id="liheapThisYear"><span class="t">Got LIHEAP since October 1</span></label>
+          <label class="tg"><input type="checkbox" id="medicaid"><span class="t">Has full Apple Health<small>Apple Health is Washington's Medicaid: free health coverage. Agency papers may call it "CN" or "ABP."</small></span></label>
+          <label class="tg"><input type="checkbox" id="mspEnrolled"><span class="t">The state pays their Medicare premium<small>Called a "Medicare Savings Program." Letters may say QMB, SLMB or QI-1.</small></span></label>
+          <label class="tg"><input type="checkbox" id="ssi"><span class="t">Gets SSI<small>Supplemental Security Income: a monthly check from Social Security for people with low income who are 65+, blind or disabled</small></span></label>
+          <label class="tg"><input type="checkbox" id="ssdi"><span class="t">Gets SSDI<small>Social Security Disability Insurance: a monthly disability check based on past work</small></span></label>
+          <label class="tg"><input type="checkbox" id="publicAssist"><span class="t">Gets other help from the state<small>For example cash aid or food benefits (Basic Food) from DSHS, the Department of Social and Health Services</small></span></label>
+          <label class="tg"><input type="checkbox" id="adaCard"><span class="t">Has a paratransit card<small>A card for door-to-door ride service for people with disabilities</small></span></label>
+          <label class="tg"><input type="checkbox" id="liheapThisYear"><span class="t">Got heating bill help since October 1<small>From LIHEAP, the federal home energy assistance program</small></span></label>
         </div>
+        <details class="howto" style="margin-top:10px"><summary>How to tell: full Apple Health, or the state paying their Medicare premium</summary>
+          <p><b>Full Apple Health:</b> choose it if the client has full free health coverage from the state right now. For example, people who get SSI have it.<br><b>Don't</b> choose it if the state only helps pay their Medicare costs, or if they must first pay part of their own medical bills each month (called a "spenddown").</p>
+          <p><b>The state pays their Medicare premium:</b> choose it if they have a letter approving this help, <b>or</b> if the monthly Medicare charge is no longer taken out of their Social Security check. (After approval, it can take 2–3 months for the check to change.)</p>
+          <p><b>Not sure?</b> Look at their approval letter, or call Apple Health's customer service line: <b>1-800-562-3022</b>.</p>
+        </details>
         <div class="grid dep" data-show="ssdi" style="margin-top:12px">
-          <div class="field"><label for="ssdiMonths">Months receiving SSDI</label><input type="number" id="ssdiMonths" min="0" max="600" inputmode="numeric"><span class="hint">Medicare starts after 24 months</span></div>
+          <div class="field"><label for="ssdiMonths">Months receiving SSDI</label><input type="number" id="ssdiMonths" min="0" max="600" inputmode="numeric"><span class="hint">Medicare starts after 24 months of SSDI</span></div>
         </div>
       </fieldset>
 
@@ -580,9 +590,10 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
         <legend><span class="step">6</span>Work &amp; Social Security</legend>
         <div class="grid">
           <div class="field"><label for="workHours">Hours worked per week</label><input type="number" id="workHours" min="0" max="80" inputmode="numeric"></div>
-          <div class="field"><label for="livingArr">Living arrangement (SSI)</label>
-            <select id="livingArr"><option value="own">Own household, pays fair share</option><option value="other">In someone else's household</option><option value="inst">Institution (hospital, nursing home)</option></select></div>
-          <div class="field full"><span class="lbl" id="l-credits">Has enough work credits for SSDI</span>
+          <div class="field"><label for="livingArr">Housing and food (for SSI)</label>
+            <select id="livingArr"><option value="own">Own home, or pays their share</option><option value="other">Others pay ALL food and rent</option><option value="inst">Hospital or nursing home</option></select>
+            <details class="howto"><summary>How to tell</summary><p>The SSI check is cut by <b>one third</b> only when <b>both</b> are true for the whole month: they live in someone else's home, <b>and</b> others there pay for or give them <b>all</b> their meals <b>and</b> their housing.</p><p>If they pay their share of the rent, or buy their own food, choose <b>"Own home, or pays their share."</b></p><p>Living with a spouse doesn't count as "someone else's home."</p></details></div>
+          <div class="field full"><span class="lbl" id="l-credits">Has worked long enough to get SSDI? <span class="hint">(Social Security counts this in "work credits")</span></span>
             <div class="seg" role="radiogroup" aria-labelledby="l-credits">
               <label><input type="radio" name="credits" id="cr-y" value="yes"><span>Yes</span></label>
               <label><input type="radio" name="credits" id="cr-u" value="unknown"><span>Unknown</span></label>
@@ -605,7 +616,8 @@ textarea.copyfallback{width:100%;min-height:160px;font:12.5px/1.45 ui-monospace,
         <legend><span class="step">7</span>Location &amp; utilities</legend>
         <div class="grid">
           <div class="field"><label for="location">Where the client lives</label>
-            <select id="location"><option value="tacoma">Tacoma city limits</option><option value="lakewood">Lakewood city limits</option><option value="pierce">Elsewhere in Pierce County</option><option value="outside">Outside Pierce County</option></select></div>
+            <select id="location"><option value="tacoma">Tacoma city limits</option><option value="lakewood">Lakewood city limits</option><option value="pierce">Elsewhere in Pierce County</option><option value="outside">Outside Pierce County</option></select>
+            <details class="howto"><summary>How to tell</summary><p>A "Tacoma" or "Lakewood" mailing address does <b>not</b> always mean the home is inside the city.</p><p><b>Easiest way to check:</b> when you call the program, give them the client's full address. They will tell you if the home is inside the city.</p></details></div>
           <div class="field"><label for="utility">Electric / heat utility</label>
             <select id="utility"><option value="tpu">Tacoma Public Utilities</option><option value="pse">Puget Sound Energy (PSE)</option><option value="penlight">Peninsula Light</option><option value="eatonville">Town of Eatonville</option><option value="other">Other utility</option></select></div>
         </div>
@@ -828,6 +840,10 @@ const REVIEWS = [
     changes: "Thresholds are set by DOR for 3 tax years at a time (2024–2026 now; 2027–2029 starting with 2027 taxes). Limits follow the year the taxes are due.",
     source: "WA Department of Revenue thresholds page; Pierce County Assessor-Treasurer (253-798-6111)",
     provide: "In January 2027: confirm the tool switches “applications filed now” to the 2027–2029 limits ($64,000 / $74,000 / $85,000; deferral $94,793) and check the new 2027 rules (ESSB 6162)." },
+  { id: "equity", name: "Long-term care home equity limit (COPES, nursing home Medicaid)", next: "2027-12-01",
+    changes: "A 2025 federal law (H.R. 1) lowers the limit to $1,000,000 on January 1, 2028, with no yearly increase. The tool uses $1,130,000 until then.",
+    source: "HCA \"Impacts of H.R. 1 on Apple Health\" (hca.wa.gov) and the HCA Income and Resource Standards PDF",
+    provide: "In December 2027: confirm the 1/1/2028 home equity limit in the HCA Income and Resource Standards, then change it in the tool." },
   { id: "agency", name: "Agency figures (MAC/TSOA budget $928, CLP assets, PC Home Repair $25,000 assets)", next: "2027-07-01",
     changes: "When ALTSA or the agency changes them (often July 1).",
     source: "Supervisor / Financial Qualifications for programs.xlsx",
@@ -918,15 +934,26 @@ function evaluate(c) {
   };
   const citizen = c.citizenship === "citizen";
   const lawful = c.citizenship === "citizen" || c.citizenship === "qualified";
+  // Non-citizen groups (user 12/6/2026; H.R.1). "qualified" = green card, Cuban/Haitian entrant or COFA citizen;
+  // "humanitarian" = refugee, asylee, parolee, TPS and similar groups (lost federal Apple Health 10/1/2026; Medicare ending; SNAP moved to state FAP).
+  const humanitarian = c.citizenship === "humanitarian";
+  // Immigration line for Apple Health programs without their own check (Medicare Savings Programs, Medically Needy) and
+  // for Extra Help (needs Medicare). Citizens get no extra line. User 12/6/2026 11:46 pm ("do what is best").
+  const ahImm = () => citizen ? [] : [c.citizenship === "qualified"
+      ? ck(null, L("Green card holder, Cuban/Haitian entrant or COFA citizen — this is part of Apple Health, so DSHS checks the immigration rules (some green card holders must wait 5 years); verify", "Residente permanente (green card), entrante cubano/haitiano o ciudadano COFA — esto es parte de Apple Health, así que DSHS revisa las reglas migratorias (algunos residentes permanentes deben esperar 5 años); verifique"))
+      : humanitarian ? ck(null, L("Refugee, asylee, parolee or TPS — this is part of Apple Health, which ended for this group on 10/1/2026 (clients on SSI kept it under a court order); likely not eligible; verify with DSHS", "Refugiado, asilado, con permiso humanitario (parole) o TPS — esto es parte de Apple Health, que terminó para este grupo el 1/10/2026 (los clientes con SSI la conservaron por orden judicial); probablemente no es elegible; verifique con DSHS"))
+      : ck(null, L("Immigration status must be reviewed for Apple Health", "Se debe revisar el estatus migratorio para Apple Health"))];
+  const lisImm = () => humanitarian ? [ck(null, L("Refugee, asylee, parolee or TPS — Extra Help needs Medicare, which is ending for this group (Social Security proposes 1/1/2027); verify with Social Security", "Refugiado, asilado, con permiso humanitario (parole) o TPS — la Ayuda Adicional requiere Medicare, que termina para este grupo (el Seguro Social propone el 1/1/2027); verifique con el Seguro Social"))]
+      : c.citizenship === "other" ? [ck(null, L("Immigration status must be reviewed (Extra Help needs Medicare)", "Se debe revisar el estatus migratorio (la Ayuda Adicional requiere Medicare)"))] : [];
   const inTacoma = c.location === "tacoma", inLakewood = c.location === "lakewood";
   const inPierce = c.location !== "outside";
   const ageTxt = (min) => d.age == null ? L(`Age not entered (must be ${min}+)`, `Edad no ingresada (debe tener ${min}+)`)
     : d.age >= min ? L(`Age ${d.age} meets the ${min}+ requirement`, `Edad ${d.age}: cumple el requisito de ${min}+`)
     : L(`Age ${d.age} is under the ${min}+ requirement`, `Edad ${d.age}: menor que el requisito de ${min}+`);
   // NFLOC (WAC 388-106-0355), decided by the DSHS CARE assessment. Required for COPES, MAC and TSOA.
-  const nfloc = c.nfloc === "yes" ? ck(true, L("Meets nursing facility level of care (NFLOC)", "Cumple el nivel de cuidado de un centro de enfermería (NFLOC)"))
-              : c.nfloc === "no" ? ck(false, L("Does not meet nursing facility level of care (NFLOC)", "No cumple el nivel de cuidado de un centro de enfermería (NFLOC)"))
-              : ck(null, L("NFLOC not assessed yet — DSHS CARE assessment needed", "NFLOC aún no evaluado — se necesita la evaluación CARE de DSHS"));
+  const nfloc = c.nfloc === "yes" ? ck(true, L("Needs the level of care a nursing home gives (NFLOC)", "Necesita el nivel de cuidado de un hogar de ancianos (NFLOC)"))
+              : c.nfloc === "no" ? ck(false, L("Does not need the level of care a nursing home gives (NFLOC)", "No necesita el nivel de cuidado de un hogar de ancianos (NFLOC)"))
+              : ck(null, L("Level of care not checked yet — the state (DSHS) needs to do its in-person needs check (CARE assessment)", "Nivel de cuidado aún no evaluado — el estado (DSHS) debe hacer su evaluación en persona (evaluación CARE)"));
   const cgCheck = () => ck(!!c.caregiver, c.caregiver ? L("Has an unpaid caregiver 40+ hrs/week", "Tiene un cuidador no remunerado 40+ horas/semana") : L("No unpaid caregiver 40+ hrs/week", "No tiene cuidador no remunerado 40+ horas/semana"));
   const fcsp = () => ck(null, L("Caregiver must meet FCSP burden scores", "El cuidador debe cumplir los puntajes de carga de FCSP"));
 
@@ -938,8 +965,10 @@ function evaluate(c) {
       : d.combined <= STD.copes.income
         ? ck(true, L(`Combined income ${$f(d.combined)} is above ${$f(STD.copes.sil)} but ≤ ${$f(STD.copes.income)} (state nursing facility rate ${$f(STD.copes.nfRate)} + ${$f(STD.copes.mnil)}); client pays toward care`, `Ingreso combinado ${$f(d.combined)} supera ${$f(STD.copes.sil)} pero ≤ ${$f(STD.copes.income)} (tarifa estatal de enfermería ${$f(STD.copes.nfRate)} + ${$f(STD.copes.mnil)}); el cliente paga parte del cuidado`))
         : ck(null, L(`Combined income ${$f(d.combined)} > ${$f(STD.copes.income)} — may still qualify if health insurance premiums and medical bills bring it down; verify`, `Ingreso combinado ${$f(d.combined)} > ${$f(STD.copes.income)} — podría calificar si primas y gastos médicos lo reducen; verifique`)),
-    lawful ? ck(true, L("Citizenship / immigration status meets Medicaid rules", "Ciudadanía / estatus migratorio cumple las reglas de Medicaid"))
-           : ck(null, L("Immigration status must be reviewed for Medicaid", "Se debe revisar el estatus migratorio para Medicaid")),
+    citizen ? ck(true, L("U.S. citizen", "Ciudadano(a) de EE. UU."))
+      : c.citizenship === "qualified" ? ck(null, L("Green card holder, Cuban/Haitian entrant or COFA citizen — DSHS checks the immigration rules (some green card holders must wait 5 years); verify", "Residente permanente (green card), entrante cubano/haitiano o ciudadano COFA — DSHS revisa las reglas migratorias (algunos residentes permanentes deben esperar 5 años); verifique"))
+      : humanitarian ? ck(null, L("Refugee, asylee, parolee or TPS — federal Apple Health ended for this group on 10/1/2026; ask DSHS about state-funded long-term care for non-citizens; verify", "Refugiado, asilado, con permiso humanitario (parole) o TPS — Apple Health federal terminó para este grupo el 1/10/2026; pregunte a DSHS por el cuidado a largo plazo pagado por el estado para no ciudadanos; verifique"))
+      : ck(null, L("Immigration status must be reviewed for Medicaid", "Se debe revisar el estatus migratorio para Medicaid")),
   ];
   const equity = () => !c.ownsHome ? ck(true, L("No home equity to count", "No hay valor neto de vivienda que contar"))
     : ck(+c.homeEquity <= STD.copes.equity, L(`Home equity ${$f(+c.homeEquity || 0)} ${cmp(+c.homeEquity, STD.copes.equity)} ${$f(STD.copes.equity)} limit`, `Valor neto de la vivienda ${$f(+c.homeEquity || 0)} ${cmp(+c.homeEquity, STD.copes.equity)} límite de ${$f(STD.copes.equity)}`));
@@ -982,15 +1011,16 @@ function evaluate(c) {
   const crInc = (lim) => ck(d.applicant <= lim, L(`Care receiver income ${$f(d.applicant)} ${cmp(d.applicant, lim)} ${$f(lim)} (spouse income not counted)`, `Ingreso de la persona cuidada ${$f(d.applicant)} ${cmp(d.applicant, lim)} ${$f(lim)} (no cuenta el ingreso del cónyuge)`));
   add("mac", [
     ck(ageOK(d.age, 55), ageTxt(55)),
-    ck(!!c.medicaid, c.medicaid ? L("Already on Medicaid CN / ABP", "Ya tiene Medicaid CN / ABP") : L("Not on Medicaid CN / ABP — MAC requires it (see TSOA)", "No tiene Medicaid CN / ABP — MAC lo requiere (vea TSOA)")),
+    ck(!!c.medicaid, c.medicaid ? L("Already has full Apple Health (Medicaid)", "Ya tiene Apple Health completo (Medicaid)") : L("Doesn't have full Apple Health (Medicaid) — MAC requires it (see TSOA)", "No tiene Apple Health completo (Medicaid) — MAC lo requiere (vea TSOA)")),
     cgCheck(), nfloc, crInc(STD.mac.income), assets(STD.mac.assetS, STD.mac.assetM), fcsp(),
   ], { estimate: L(`Budget up to ${$f(STD.cgBudget.monthly)}/mo (${$f(STD.cgBudget.sixMonths)} over 6 months); no participation fee`, `Presupuesto hasta ${$f(STD.cgBudget.monthly)}/mes (${$f(STD.cgBudget.sixMonths)} en 6 meses); sin cuota de participación`) });
   const cgEst = L(`Budget up to ${$f(STD.cgBudget.monthly)}/mo (${$f(STD.cgBudget.sixMonths)} over 6 months); no participation fee`, `Presupuesto hasta ${$f(STD.cgBudget.monthly)}/mes (${$f(STD.cgBudget.sixMonths)} en 6 meses); sin cuota de participación`);
   const tsoaBase = () => [
     ck(ageOK(d.age, 55), ageTxt(55)),
-    ck(!c.medicaid, !c.medicaid ? L("Not on Medicaid CN / ABP", "No tiene Medicaid CN / ABP") : L("On Medicaid CN / ABP — use MAC instead", "Tiene Medicaid CN / ABP — use MAC")),
+    ck(!c.medicaid, !c.medicaid ? L("Doesn't have full Apple Health (Medicaid)", "No tiene Apple Health completo (Medicaid)") : L("Has full Apple Health (Medicaid) — use MAC instead", "Tiene Apple Health completo (Medicaid) — use MAC")),
     citizen ? ck(true, L("U.S. citizen", "Ciudadano(a) de EE. UU."))
       : c.citizenship === "qualified" ? ck(null, L("Qualified immigrant — must have met or be exempt from the 5-year bar", "Inmigrante calificado — debe haber cumplido o estar exento del plazo de 5 años"))
+      : humanitarian ? ck(null, L("Refugee, asylee, parolee or TPS — immigration rules changed in 2026; verify with DSHS", "Refugiado, asilado, con permiso humanitario (parole) o TPS — las reglas migratorias cambiaron en 2026; verifique con DSHS"))
       : ck(false, L("TSOA requires citizenship or qualified immigrant status", "TSOA requiere ciudadanía o estatus de inmigrante calificado")),
     nfloc, crInc(STD.tsoa.income), assets(STD.tsoa.assetS, STD.tsoa.assetM),
   ];
@@ -1020,6 +1050,7 @@ function evaluate(c) {
         : L("Not 65+, blind, or disabled", "No tiene 65+, ni es ciego(a) ni discapacitado(a)")),
       citizen ? ck(true, L("U.S. citizen", "Ciudadano(a) de EE. UU."))
         : c.citizenship === "qualified" ? ck(null, L("Qualified non-citizen — most are not eligible for SSI unless they fit an SSA exception category; verify with SSA", "No ciudadano(a) calificado(a) — la mayoría no es elegible para SSI salvo en categorías de excepción de SSA; verifique con SSA"))
+        : humanitarian ? ck(null, L("Refugee, asylee or similar group — SSI is usually possible only for a limited time (often 7 years after arrival); verify with SSA", "Refugiado, asilado o grupo similar — SSI suele ser posible solo por un tiempo limitado (a menudo 7 años desde la llegada); verifique con SSA"))
         : ck(false, L("Must be a U.S. citizen or qualified non-citizen", "Debe ser ciudadano(a) o no ciudadano(a) calificado(a)")),
       ck(A <= ssiAssetLim, L(`Countable resources ${$f(A)} ${cmp(A, ssiAssetLim)} ${$f(ssiAssetLim)} limit`, `Recursos contables ${$f(A)} ${cmp(A, ssiAssetLim)} límite de ${$f(ssiAssetLim)}`)),
       ck(ssiCountable < fbr, L(`Countable income ${$c(ssiCountable)} ${ssiCountable < fbr ? "<" : "≥"} ${$c(fbr)} payment standard`, `Ingreso contable ${$c(ssiCountable)} ${ssiCountable < fbr ? "<" : "≥"} estándar de pago de ${$c(fbr)}`)
@@ -1055,7 +1086,8 @@ function evaluate(c) {
     if (is65) checks.push(ck(true, L(`Age ${d.age} — eligible at 65`, `Edad ${d.age} — elegible a los 65`)));
     else if (c.ssdi) checks.push(ssdiM >= 24 ? ck(true, L(`On SSDI ${ssdiM} months (24 required)`, `Con SSDI ${ssdiM} meses (se requieren 24)`)) : ck(null, L(`On SSDI ${ssdiM} months — Medicare starts after month 24 (${24 - ssdiM} to go)`, `Con SSDI ${ssdiM} meses — Medicare empieza después del mes 24 (faltan ${24 - ssdiM})`)));
     else checks.push(ck(false, d.age == null ? L("Age not entered", "Edad no ingresada") : L("Under 65 and not on SSDI", "Menor de 65 y sin SSDI")));
-    checks.push(lawful ? ck(true, L("Citizen or lawfully present", "Ciudadano(a) o con presencia legal")) : ck(null, L("Lawful presence (5+ years) must be verified", "Se debe verificar presencia legal (5+ años)")));
+    checks.push(humanitarian ? ck(null, L("Refugee, asylee, parolee or TPS — Medicare is ending for this group (2025 federal law; Social Security proposes 1/1/2027); likely not eligible; verify with Social Security", "Refugiado, asilado, con permiso humanitario (parole) o TPS — Medicare termina para este grupo (ley federal de 2025; el Seguro Social propone el 1/1/2027); probablemente no es elegible; verifique con el Seguro Social"))
+      : lawful ? ck(true, L("Citizen or lawfully present", "Ciudadano(a) o con presencia legal")) : ck(null, L("Lawful presence (5+ years) must be verified", "Se debe verificar presencia legal (5+ años)")));
     add("medicare", checks, { estimate: L(`Part B premium ${$c(STD.medicare.partB)}/mo in ${STD.medicareYear} unless a Medicare Savings Program pays it`, `Prima de Parte B ${$c(STD.medicare.partB)}/mes en ${STD.medicareYear} salvo que un Programa de Ahorros de Medicare la pague`),
       tip: !is65 && c.ssdi && ssdiM < 24 ? L("ALS and end-stage renal disease have earlier Medicare start dates.", "ELA y enfermedad renal en etapa terminal tienen fechas de inicio de Medicare más tempranas.") : null });
   }
@@ -1089,7 +1121,7 @@ function evaluate(c) {
       const chk = t => why.push(L(`Check SSI: ${t[0]}`, `Verifique SSI: ${t[1]}`));
       if (!ssiCategory) d.age == null ? chk(["enter the client's age.", "ingrese la edad del cliente."])
                                       : no(["they are under 65 and have no disability.", "tiene menos de 65 años y no tiene una discapacidad."]);
-      if (c.citizenship === "qualified") chk(["ask SSA. Most non-citizens can't get SSI.", "pregunte a SSA. La mayoría de los no ciudadanos no puede recibir SSI."]);
+      if (c.citizenship === "qualified" || humanitarian) chk(["ask SSA. Most non-citizens can't get SSI.", "pregunte a SSA. La mayoría de los no ciudadanos no puede recibir SSI."]);
       else if (!citizen) no(["SSI is only for U.S. citizens and some non-citizens.", "SSI es solo para ciudadanos y algunos no ciudadanos."]);
       if (A > ssiAssetLim) no([`they have ${$f(A)} in savings and other assets. The limit is ${$f(ssiAssetLim)}.`, `tiene ${$f(A)} en ahorros y otros bienes. El límite es ${$f(ssiAssetLim)}.`]);
       if (ssiCountable >= fbr) no([`their income is too high. SSA counts ${$f(ssiCountable)} a month; the limit is ${$f(fbr)}.`, `su ingreso es muy alto. SSA cuenta ${$f(ssiCountable)} al mes; el límite es ${$f(fbr)}.`]);
@@ -1132,25 +1164,25 @@ function evaluate(c) {
   const slmbOK = d.onMedicare && d.testIncome <= d.lim(STD.slmb);
   const partBYr = STD.medicare.partB * 12;
   const saveB = L(`Saves the ${$c(STD.medicare.partB)}/mo Part B premium (${$c(partBYr)}/yr, ${STD.medicareYear})`, `Ahorra la prima de Parte B de ${$c(STD.medicare.partB)}/mes (${$c(partBYr)}/año, ${STD.medicareYear})`);
-  add("qmb", [hasMedicare, inc(d.lim(STD.qmb))], { estimate: L(`${saveB}, plus Medicare deductibles (${$f(STD.medicare.partBDeductible)} Part B, ${$f(STD.medicare.partADeductible)} Part A) and copays`, `${saveB}, más deducibles de Medicare (${$f(STD.medicare.partBDeductible)} Parte B, ${$f(STD.medicare.partADeductible)} Parte A) y copagos`),
+  add("qmb", [hasMedicare, inc(d.lim(STD.qmb)), ...ahImm()], { estimate: L(`${saveB}, plus Medicare deductibles (${$f(STD.medicare.partBDeductible)} Part B, ${$f(STD.medicare.partADeductible)} Part A) and copays`, `${saveB}, más deducibles de Medicare (${$f(STD.medicare.partBDeductible)} Parte B, ${$f(STD.medicare.partADeductible)} Parte A) y copagos`),
     tip: L("Washington's Medicare Savings Programs have no asset test.", "Los Programas de Ahorros de Medicare de Washington no tienen límite de bienes.") });
-  add("slmb", [hasMedicare, inc(d.lim(STD.slmb))], Object.assign({ estimate: saveB }, qmbOK ? { tip: L("QMB also fits and covers more — enroll in QMB instead.", "QMB también aplica y cubre más — inscriba en QMB.") } : {}));
+  add("slmb", [hasMedicare, inc(d.lim(STD.slmb)), ...ahImm()], Object.assign({ estimate: saveB }, qmbOK ? { tip: L("QMB also fits and covers more — enroll in QMB instead.", "QMB también aplica y cubre más — inscriba en QMB.") } : {}));
   add("qi1", [
     c.medicare === "ab" ? ck(true, L("Has Medicare Part A & B", "Tiene Medicare Parte A y B")) : ck(false, L("Requires both Part A and Part B", "Requiere Parte A y Parte B")),
     ck(!c.medicaid, !c.medicaid ? L("Not on full Medicaid", "No tiene Medicaid completo") : L("Cannot be on full Medicaid", "No puede tener Medicaid completo")),
-    inc(d.lim(STD.qi1)),
+    inc(d.lim(STD.qi1)), ...ahImm(),
   ], slmbOK ? { estimate: saveB, tip: L(`${qmbOK ? "QMB" : "SLMB"} also fits — QI-1 is the last option on the income ladder.`, `${qmbOK ? "QMB" : "SLMB"} también aplica — QI-1 es la última opción de la escala de ingresos.`) } : { estimate: saveB });
   // Extra Help has two versions (Financial Qualifications rows 16 and 17); a client is screened for only one.
   const mspPath = !!(c.medicaid || c.mspEnrolled);
   const qiOK = c.medicare === "ab" && !c.medicaid && d.testIncome <= d.lim(STD.qi1);
   add("lis-msp", [hasMedicare,
     ck(mspPath, mspPath ? (c.medicaid ? L("On Medicaid — Extra Help is automatic (no separate income or asset test)", "Tiene Medicaid — la Ayuda Adicional es automática (sin prueba aparte de ingresos o bienes)") : L("In a Medicare Savings Program — Extra Help is automatic (no separate income or asset test)", "En un Programa de Ahorros de Medicare — la Ayuda Adicional es automática (sin prueba aparte de ingresos o bienes)"))
-                        : L("Not on Medicaid or a Medicare Savings Program — use the Medicare-only version", "No tiene Medicaid ni un Programa de Ahorros de Medicare — use la versión solo Medicare"))],
+                        : L("Not on Medicaid or a Medicare Savings Program — use the Medicare-only version", "No tiene Medicaid ni un Programa de Ahorros de Medicare — use la versión solo Medicare")), ...lisImm()],
     mspPath ? { tip: L("Clients on Medicaid or approved for QMB, SLMB or QI-1 get Extra Help automatically.", "Los clientes con Medicaid o aprobados para QMB, SLMB o QI-1 reciben Ayuda Adicional automáticamente.") } : {});
   add("lis-only", [hasMedicare,
     ck(!mspPath, !mspPath ? L("Has Medicare only (no Medicaid or Medicare Savings Program)", "Solo tiene Medicare (sin Medicaid ni Programa de Ahorros de Medicare)")
                           : L("On Medicaid or a Medicare Savings Program — use the Medicaid + Savings Plan version", "Tiene Medicaid o un Programa de Ahorros de Medicare — use la versión con Medicaid y Plan de Ahorros")),
-    inc(d.lim(STD.lisOnly)), assets(STD.lisOnly.assetS, STD.lisOnly.assetM)],
+    inc(d.lim(STD.lisOnly)), assets(STD.lisOnly.assetS, STD.lisOnly.assetM), ...lisImm()],
     !mspPath && (qmbOK || slmbOK || qiOK) ? { tip: L("Client also screens likely for a Medicare Savings Program. Once approved, Extra Help becomes automatic (the Medicaid + Savings Plan version).", "El cliente también podría calificar para un Programa de Ahorros de Medicare. Una vez aprobado, la Ayuda Adicional es automática (versión con Medicaid y Plan de Ahorros).") } : {});
 
   /* ===== MEDICAL ===== */
@@ -1161,6 +1193,7 @@ function evaluate(c) {
     ck(is65 || d.isDisabled ? true : (d.age == null ? null : false), is65 ? L("Age 65+", "65 años o más") : d.isDisabled ? L("Disabled / blind", "Discapacitado(a) / ciego(a)") : L("Must be 65+ or disabled", "Debe tener 65+ o discapacidad")),
     ck(!c.ssi, !c.ssi ? L("Not receiving SSI", "No recibe SSI") : L("Receives SSI (public financial assistance)", "Recibe SSI (asistencia financiera pública)")),
     assets(STD.mn.assetS, STD.mn.assetM, L("Countable resources (excl. home & car)", "Recursos contables (sin casa ni auto)")),
+    ...ahImm(),
   ];
   add("mn", mnChecks, {
     estimate: mnExcess > 0 ? L(`Spenddown: the client's medical bills must add up to ${$c(mnExcess)} for each month of the base period before Apple Health pays (3-month period: ${$c(mnExcess * 3)}; 6-month period: ${$c(mnExcess * 6)})`, `Gasto requerido: las facturas médicas del cliente deben sumar ${$c(mnExcess)} por cada mes del período base antes de que Apple Health pague (período de 3 meses: ${$c(mnExcess * 3)}; de 6 meses: ${$c(mnExcess * 6)})`) : null,
@@ -1171,7 +1204,8 @@ function evaluate(c) {
   const elderlyOrDisabled = (d.age != null && d.age >= 60) || d.isDisabled;
   add("food", [
     ck(true, L("Washington resident", "Residente de Washington")),
-    ck(lawful, lawful ? L("Citizenship / immigration status OK", "Ciudadanía / estatus migratorio en regla") : L("Citizenship or qualified immigration status required", "Se requiere ciudadanía o estatus migratorio calificado")),
+    humanitarian ? ck(true, L("Refugee, asylee, parolee or similar group — gets the same food benefit through Washington's state Food Assistance Program", "Refugiado, asilado, con permiso humanitario (parole) o grupo similar — recibe el mismo beneficio de alimentos por el Programa de Asistencia Alimentaria del estado de Washington"))
+      : ck(lawful, lawful ? L("Citizenship / immigration status OK", "Ciudadanía / estatus migratorio en regla") : L("Citizenship or qualified immigration status required", "Se requiere ciudadanía o estatus migratorio calificado")),
     d.household <= foodLim
       ? ck(true, L(`Household income ${$f(d.household)} ≤ ${$f(foodLim)} for ${ppl(d.hh)}`, `Ingreso del hogar ${$f(d.household)} ≤ ${$f(foodLim)} para ${ppl(d.hh)}`))
       : elderlyOrDisabled
@@ -1356,6 +1390,7 @@ function buildPrograms() {
     L("Every case is different: the client can apply, and the DSHS financial worker reviews income and assets with them. Apply online at Washington Connection (washingtonconnection.org) or at the local DSHS office.", "Cada caso es diferente: el cliente puede solicitar y el trabajador financiero de DSHS revisa con él sus ingresos y bienes. Solicite en línea en Washington Connection (washingtonconnection.org) o en la oficina local de DSHS."),
     L("No retroactive coverage: COPES starts when DSHS approves the application, so apply as soon as possible.", "No hay cobertura retroactiva: COPES empieza cuando DSHS aprueba la solicitud, así que solicite lo antes posible."),
     L("COPES clients also get Apple Health (Medicaid) and QMB, which pays Medicare premiums, deductibles and copays.", "Los clientes de COPES también reciben Apple Health (Medicaid) y QMB, que paga primas, deducibles y copagos de Medicare."),
+    L("Non-citizens: since 10/1/2026 federal Apple Health covers only citizens, green card holders, Cuban/Haitian entrants and COFA citizens (2025 federal law, H.R. 1). Refugees, asylees, parolees and people with TPS should ask DSHS about state-funded long-term care.", "No ciudadanos: desde el 1/10/2026 Apple Health federal cubre solo a ciudadanos, residentes permanentes (green card), entrantes cubanos/haitianos y ciudadanos COFA (ley federal de 2025, H.R. 1). Refugiados, asilados, personas con permiso humanitario (parole) o TPS deben preguntar a DSHS por el cuidado a largo plazo pagado por el estado."),
     L("Gifts or transfers for less than fair market value in the 5 years before applying (or while on COPES) can cause a penalty period. Refer questions to DSHS.", "Regalos o transferencias por menos del valor justo de mercado en los 5 años antes de solicitar (o mientras recibe COPES) pueden causar un período de penalidad. Refiera las preguntas a DSHS."),
   ];
   PROGRAMS = {
@@ -1417,20 +1452,20 @@ function buildPrograms() {
     covers: L("Federal health insurance. Part A covers hospital care; Part B covers doctor visits and outpatient care; Part D covers prescriptions.", "Seguro médico federal. La Parte A cubre hospital; la Parte B, consultas y atención ambulatoria; la Parte D, medicamentos."),
     limits: [[L(`Part B premium (${STD.medicareYear})`, `Prima de Parte B (${STD.medicareYear})`), L(`${$c(STD.medicare.partB)}/mo`, `${$c(STD.medicare.partB)}/mes`)], [L(`Part B deductible (${STD.medicareYear})`, `Deducible de Parte B (${STD.medicareYear})`), $f(STD.medicare.partBDeductible)], [L(`Part A inpatient deductible (${STD.medicareYear})`, `Deducible hospitalario de Parte A (${STD.medicareYear})`), $f(STD.medicare.partADeductible)]],
     rules: [L("Age 65+, OR", "65 años o más, O"), L("24 months of SSDI entitlement (earlier for ALS and ESRD)", "24 meses con derecho a SSDI (antes para ELA y ESRD)")],
-    notes: [L("SSDI recipients are enrolled automatically after month 24.", "Quienes reciben SSDI se inscriben automáticamente después del mes 24."), L("Low-income clients should be screened for QMB, SLMB, QI-1 and Extra Help.", "Evalúe a clientes de bajos ingresos para QMB, SLMB, QI-1 y Ayuda Adicional."), L(`${STD.medicareYear} amounts: CMS fact sheet "2027 Medicare Parts A & B Premiums and Deductibles" (November 17, 2026).`, `Montos de ${STD.medicareYear}: hoja informativa de CMS "2027 Medicare Parts A & B Premiums and Deductibles" (17 de noviembre de 2026).`)],
+    notes: [L("SSDI recipients are enrolled automatically after month 24.", "Quienes reciben SSDI se inscriben automáticamente después del mes 24."), L("Non-citizens: a 2025 federal law (H.R. 1) limits Medicare to citizens, green card holders, Cuban/Haitian entrants and COFA citizens. Refugees, asylees, parolees and people with TPS are losing Medicare (Social Security proposes 1/1/2027).", "No ciudadanos: una ley federal de 2025 (H.R. 1) limita Medicare a ciudadanos, residentes permanentes (green card), entrantes cubanos/haitianos y ciudadanos COFA. Refugiados, asilados, personas con permiso humanitario (parole) o TPS están perdiendo Medicare (el Seguro Social propone el 1/1/2027)."), L("Low-income clients should be screened for QMB, SLMB, QI-1 and Extra Help.", "Evalúe a clientes de bajos ingresos para QMB, SLMB, QI-1 y Ayuda Adicional."), L(`${STD.medicareYear} amounts: CMS fact sheet "2027 Medicare Parts A & B Premiums and Deductibles" (November 17, 2026).`, `Montos de ${STD.medicareYear}: hoja informativa de CMS "2027 Medicare Parts A & B Premiums and Deductibles" (17 de noviembre de 2026).`)],
     apply: L("ssa.gov or 1-800-772-1213.", "ssa.gov o 1-800-772-1213.") },
   "qmb": { cat: "msp", name: L("QMB — Qualified Medicare Beneficiary", "QMB — Beneficiario Calificado de Medicare"),
     covers: L("Pays Part A premiums (if not premium-free), Part B premiums, deductibles, coinsurance and copays for Medicare-covered services.", "Paga primas de Parte A (si no es gratuita), primas de Parte B, deducibles, coseguro y copagos de servicios cubiertos por Medicare."),
     limits: [[L("Income", "Ingresos"), sm($f(STD.qmb.s), $f(STD.qmb.m))], [L("Resources", "Recursos"), noAsset]],
-    rules: [L("Has Medicare", "Tiene Medicare")], notes: [L("Automatically enrolls the client in Extra Help (Part D Low Income Subsidy).", "Inscribe automáticamente al cliente en Ayuda Adicional (subsidio de la Parte D).")], apply: dshsAH },
+    rules: [L("Has Medicare", "Tiene Medicare")], notes: [L("Automatically enrolls the client in Extra Help (Part D Low Income Subsidy).", "Inscribe automáticamente al cliente en Ayuda Adicional (subsidio de la Parte D)."), L("Non-citizens: this is part of Apple Health. Since 10/1/2026 it covers only citizens, green card holders, Cuban/Haitian entrants and COFA citizens (2025 federal law, H.R. 1).", "No ciudadanos: esto es parte de Apple Health. Desde el 1/10/2026 cubre solo a ciudadanos, residentes permanentes (green card), entrantes cubanos/haitianos y ciudadanos COFA (ley federal de 2025, H.R. 1).")], apply: dshsAH },
   "slmb": { cat: "msp", name: L("SLMB — Specified Low-Income Medicare Beneficiary", "SLMB — Beneficiario de Medicare de Bajos Ingresos"),
     covers: L(`Pays the Medicare Part B premium (${$c(STD.medicare.partB)}/mo in ${STD.medicareYear}).`, `Paga la prima de la Parte B de Medicare (${$c(STD.medicare.partB)}/mes en ${STD.medicareYear}).`),
     limits: [[L("Income", "Ingresos"), sm($f(STD.slmb.s), $f(STD.slmb.m))], [L("Resources", "Recursos"), noAsset]],
-    rules: [L("Has Medicare", "Tiene Medicare")], notes: [L("Also qualifies the client for Extra Help.", "También califica al cliente para Ayuda Adicional.")], apply: dshsAH },
+    rules: [L("Has Medicare", "Tiene Medicare")], notes: [L("Also qualifies the client for Extra Help.", "También califica al cliente para Ayuda Adicional."), L("Non-citizens: this is part of Apple Health. Since 10/1/2026 it covers only citizens, green card holders, Cuban/Haitian entrants and COFA citizens (2025 federal law, H.R. 1).", "No ciudadanos: esto es parte de Apple Health. Desde el 1/10/2026 cubre solo a ciudadanos, residentes permanentes (green card), entrantes cubanos/haitianos y ciudadanos COFA (ley federal de 2025, H.R. 1).")], apply: dshsAH },
   "qi1": { cat: "msp", name: L("QI-1 — Qualified Individual", "QI-1 — Individuo Calificado"),
     covers: L("Pays the Medicare Part B premium for clients just above the SLMB limit.", "Paga la prima de la Parte B para clientes un poco por encima del límite de SLMB."),
     limits: [[L("Income", "Ingresos"), sm($f(STD.qi1.s), $f(STD.qi1.m))], [L("Resources", "Recursos"), noAsset]],
-    rules: [L("Has Medicare Part A / B", "Tiene Medicare Parte A / B")], notes: [L("Highest income limit of the three savings programs.", "El límite de ingresos más alto de los tres programas de ahorro.")], apply: dshsAH },
+    rules: [L("Has Medicare Part A / B", "Tiene Medicare Parte A / B")], notes: [L("Highest income limit of the three savings programs.", "El límite de ingresos más alto de los tres programas de ahorro."), L("Non-citizens: this is part of Apple Health. Since 10/1/2026 it covers only citizens, green card holders, Cuban/Haitian entrants and COFA citizens (2025 federal law, H.R. 1).", "No ciudadanos: esto es parte de Apple Health. Desde el 1/10/2026 cubre solo a ciudadanos, residentes permanentes (green card), entrantes cubanos/haitianos y ciudadanos COFA (ley federal de 2025, H.R. 1).")], apply: dshsAH },
   "lis-msp": { cat: "msp", name: L("Extra Help (Full LIS) — With Medicare Savings Program", "Ayuda Adicional (LIS completo) — con Programa de Ahorros de Medicare"),
     covers: L("Pays the Part D premium up to the Washington benchmark ($10.46/mo in 2026). 2026 copays: $1.60 generic / $4.90 brand for people on full Medicaid with income at or below 100% FPL; $5.10 / $12.65 for everyone else (including Medicare Savings Program only).", "Paga la prima de la Parte D hasta el valor de referencia de Washington ($10.46/mes en 2026). Copagos 2026: $1.60 genérico / $4.90 de marca para personas con Medicaid completo e ingreso hasta 100% FPL; $5.10 / $12.65 para los demás (incluso solo con Programa de Ahorros de Medicare)."),
     limits: [[L("Income / resources", "Ingresos / recursos"), L("No separate test — automatic with Medicaid or a Medicare Savings Program", "Sin prueba aparte — automática con Medicaid o un Programa de Ahorros de Medicare")]],
@@ -1438,18 +1473,18 @@ function buildPrograms() {
   "lis-only": { cat: "msp", name: L("Extra Help (Full LIS) — Medicare Only", "Ayuda Adicional (LIS completo) — solo Medicare"),
     covers: L("Pays the Part D premium up to the Washington benchmark ($10.46/mo in 2026). 2026 copays: $5.10 generic / $12.65 brand.", "Paga la prima de la Parte D hasta el valor de referencia de Washington ($10.46/mes en 2026). Copagos 2026: $5.10 genérico / $12.65 de marca."),
     limits: [[L("Income", "Ingresos"), sm($f(STD.lisOnly.s), $f(STD.lisOnly.m))], [L("Resources", "Recursos"), sm($f(STD.lisOnly.assetS), $f(STD.lisOnly.assetM)) + L(" (includes $1,500 each for burial)", " (incluye $1,500 por persona para entierro)")]],
-    rules: [L("For people on Medicare only (no Medicaid or Medicare Savings Program)", "Para personas solo con Medicare (sin Medicaid ni Programa de Ahorros de Medicare)")], notes: [L("Can apply any time, before or after Part D enrollment.", "Puede solicitar en cualquier momento, antes o después de inscribirse en la Parte D.")], apply: L("Apply through the State or Social Security.", "Solicite por el Estado o el Seguro Social.") },
+    rules: [L("For people on Medicare only (no Medicaid or Medicare Savings Program)", "Para personas solo con Medicare (sin Medicaid ni Programa de Ahorros de Medicare)")], notes: [L("Can apply any time, before or after Part D enrollment.", "Puede solicitar en cualquier momento, antes o después de inscribirse en la Parte D."), L("Non-citizens: Extra Help needs Medicare. Refugees, asylees, parolees and people with TPS are losing Medicare (2025 federal law, H.R. 1; Social Security proposes 1/1/2027).", "No ciudadanos: la Ayuda Adicional requiere Medicare. Refugiados, asilados, personas con permiso humanitario (parole) o TPS están perdiendo Medicare (ley federal de 2025, H.R. 1; el Seguro Social propone el 1/1/2027).")], apply: L("Apply through the State or Social Security.", "Solicite por el Estado o el Seguro Social.") },
   "mn": { cat: "med", name: L("Medically Needy (Spenddown)", "Médicamente Necesitado (gasto requerido)"),
     covers: L("Apple Health (Medicaid) for aged, blind or disabled people whose income is above the Categorically Needy standard, once medical expenses meet a spenddown.", "Apple Health (Medicaid) para personas mayores, ciegas o con discapacidad con ingresos por encima del estándar CN, una vez que sus gastos médicos cubren el monto requerido."),
     limits: [[L("Income", "Ingresos"), L("No cap — excess income becomes the spenddown", "Sin tope — el ingreso excedente se convierte en el gasto requerido")], [L("Resources", "Recursos"), sm($f(STD.mn.assetS), $f(STD.mn.assetM)) + L(" (home & car excluded)", " (sin casa ni auto)")], [L("Spenddown base", "Base del gasto requerido"), L(`${$f(STD.mn.standard)}/mo`, `${$f(STD.mn.standard)}/mes`)]],
     rules: [L("Age 65+ or disabled", "65+ o con discapacidad"), L("Not receiving SSI or other public financial assistance", "No recibe SSI ni otra asistencia financiera pública")],
-    notes: [L("Countable income: $20 disregard; earned income excludes the first $65 and half of the rest.", "Ingreso contable: se descuentan $20; del ingreso del trabajo se excluyen los primeros $65 y la mitad del resto."), L(`Spenddown = (countable income − ${$f(STD.mn.standard)}) × months in the base period (3 or 6).`, `Gasto requerido = (ingreso contable − ${$f(STD.mn.standard)}) × meses del período base (3 o 6).`), L("Insurance deductibles, copays, current and old medical bills count toward spenddown.", "Deducibles, copagos y facturas médicas actuales y antiguas cuentan para el gasto requerido.")],
+    notes: [L("Countable income: $20 disregard; earned income excludes the first $65 and half of the rest.", "Ingreso contable: se descuentan $20; del ingreso del trabajo se excluyen los primeros $65 y la mitad del resto."), L(`Spenddown = (countable income − ${$f(STD.mn.standard)}) × months in the base period (3 or 6).`, `Gasto requerido = (ingreso contable − ${$f(STD.mn.standard)}) × meses del período base (3 o 6).`), L("Insurance deductibles, copays, current and old medical bills count toward spenddown.", "Deducibles, copagos y facturas médicas actuales y antiguas cuentan para el gasto requerido."), L("Non-citizens: this is part of Apple Health. Since 10/1/2026 it covers only citizens, green card holders, Cuban/Haitian entrants and COFA citizens (2025 federal law, H.R. 1).", "No ciudadanos: esto es parte de Apple Health. Desde el 1/10/2026 cubre solo a ciudadanos, residentes permanentes (green card), entrantes cubanos/haitianos y ciudadanos COFA (ley federal de 2025, H.R. 1).")],
     apply: L("Apply through DSHS / Washington Apple Health.", "Solicite a través de DSHS / Washington Apple Health.") },
   "food": { cat: "food", name: L("Basic Food (SNAP)", "Basic Food (SNAP — cupones de alimentos)"),
     covers: L("Monthly food benefits on an EBT card to supplement the grocery budget.", "Beneficios mensuales de alimentos en una tarjeta EBT para complementar el presupuesto de comida."),
     limits: [[L("Income", "Ingresos"), L(`200% FPL: 1 person ${$f(STD.food.hh1)} · 2 people ${$f(STD.food.hh2)} · about +${$f(STD.food.perPerson)} each additional (gross)`, `200% FPL: 1 persona ${$f(STD.food.hh1)} · 2 personas ${$f(STD.food.hh2)} · unos +${$f(STD.food.perPerson)} por persona adicional (bruto)`)]],
     rules: [L("Washington resident", "Residente de Washington"), L("Citizenship / qualified immigration status", "Ciudadanía / estatus migratorio calificado"), L("Fugitive felons and undocumented immigrants are not eligible", "Prófugos de la justicia e inmigrantes indocumentados no son elegibles")],
-    notes: [L("Households with someone 60+ or disabled may be exempt from the gross income test; the net income test then decides.", "Los hogares con alguien de 60+ o con discapacidad pueden estar exentos de la prueba de ingreso bruto; entonces decide la prueba de ingreso neto."), L("No estate recovery.", "Sin recuperación de bienes."), L("Basic Food recipients also qualify for discounted phone service.", "Quienes reciben Basic Food también califican para servicio telefónico con descuento.")], apply: L("Apply at Washington Connection or the DSHS Community Services Office.", "Solicite en Washington Connection o en la oficina de servicios comunitarios de DSHS.") },
+    notes: [L("Households with someone 60+ or disabled may be exempt from the gross income test; the net income test then decides.", "Los hogares con alguien de 60+ o con discapacidad pueden estar exentos de la prueba de ingreso bruto; entonces decide la prueba de ingreso neto."), L("Refugees, asylees, humanitarian parolees and some others no longer get federal SNAP (2025 federal law, H.R. 1). Washington gives them the same benefit through its state Food Assistance Program; they apply the same way.", "Refugiados, asilados, personas con permiso humanitario (parole) y otros ya no reciben SNAP federal (ley federal de 2025, H.R. 1). Washington les da el mismo beneficio por su Programa de Asistencia Alimentaria estatal; solicitan de la misma manera."), L("No estate recovery.", "Sin recuperación de bienes."), L("Basic Food recipients also qualify for discounted phone service.", "Quienes reciben Basic Food también califican para servicio telefónico con descuento.")], apply: L("Apply at Washington Connection or the DSHS Community Services Office.", "Solicite en Washington Connection o en la oficina de servicios comunitarios de DSHS.") },
   "clp": { cat: "food", name: L("CLP — Community Living Program", "CLP — Programa de Vida Comunitaria"),
     covers: L("Short-term help with household items, medical equipment, medications, PERS, LCS caregiving, transportation and other emergent needs.", "Ayuda breve con artículos del hogar, equipo médico, medicamentos, PERS, cuidado por LCS, transporte y otras necesidades urgentes."),
     limits: [[L("Income", "Ingresos"), L("SCSA standards: free at or below 40% of state median income; sliding fee above (WAC 388-106-1120)", "Estándares de SCSA: gratis hasta el 40% del ingreso medio estatal; tarifa variable por encima (WAC 388-106-1120)")], [L("Assets", "Bienes"), sm($f(STD.clp.assetS), $f(STD.clp.assetM))]],
@@ -1506,7 +1541,7 @@ function buildPrograms() {
     limits: [[L("2026 taxes (2025 income) — applications filed now", "Impuestos de 2026 (ingresos de 2025) — solicitudes actuales"), L(`Exemption Threshold 1 ≤ ${$f(P.cat1)} · Threshold 2 ≤ ${$f(P.cat2)} · Threshold 3 ≤ ${$f(P.cat3)}; deferral up to ${$f(P.deferral)} (annual disposable income)`, `Exención Umbral 1 ≤ ${$f(P.cat1)} · Umbral 2 ≤ ${$f(P.cat2)} · Umbral 3 ≤ ${$f(P.cat3)}; aplazamiento hasta ${$f(P.deferral)} (ingreso disponible anual)`)],
              [L("2027 taxes (2026 income)", "Impuestos de 2027 (ingresos de 2026)"), L(`Exemption ${$f(P.next.cat1)} / ${$f(P.next.cat2)} / ${$f(P.next.cat3)} · deferral ${$f(P.next.deferral)}`, `Exención ${$f(P.next.cat1)} / ${$f(P.next.cat2)} / ${$f(P.next.cat3)} · aplazamiento ${$f(P.next.deferral)}`)],
              [L("Going back (2025 and 2024 taxes)", "Años anteriores (impuestos de 2025 y 2024)"), L(`2025 taxes (2024 income) and 2024 taxes (2023 income): up to ${$f(P.back2024)} (DOR tax years 2024–2026) — confirm with the agency`, `Impuestos de 2025 (ingresos de 2024) y de 2024 (ingresos de 2023): hasta ${$f(P.back2024)} (DOR, años fiscales 2024–2026) — confirme con la agencia`)]],
-    rules: [L("Exemption: age 61+ by Dec 31, or disabled", "Exención: 61+ al 31 de diciembre, o con discapacidad"), L("Deferral: age 60+ by Dec 31, or disabled", "Aplazamiento: 60+ al 31 de diciembre, o con discapacidad"), L("Owns and occupies the home", "Es dueño(a) y vive en la casa"), L("Apply every year with the Assessor-Treasurer", "Solicite cada año con el Assessor-Treasurer")], notes: [L("The limits use combined disposable income: annual income of the client, spouse and co-owners living in the home, minus certain costs allowed on the state worksheet (form DOR 63-0036). The screener compares gross income × 12, so clients slightly over may still qualify.", "Los límites usan el ingreso disponible combinado: ingreso anual del cliente, cónyuge y copropietarios que viven en la casa, menos ciertos gastos permitidos en la hoja estatal (formulario DOR 63-0036). La herramienta compara el ingreso bruto × 12, así que clientes un poco por encima aún pueden calificar."), L("Can be back-dated three years to help stop foreclosure.", "Puede aplicarse retroactivamente tres años para ayudar a detener una ejecución hipotecaria."), L("Limited Income Deferral: the State pays 50% of taxes as a lien.", "Aplazamiento por ingresos limitados: el Estado paga el 50% como gravamen."), L("Limits follow the year the taxes are due (Department of Revenue). Confirm with the agency (Pierce County Assessor-Treasurer, 253-798-6111) before telling a client they qualify for back years.", "Los límites siguen el año en que se pagan los impuestos (Departamento de Hacienda). Confirme con la agencia (Pierce County Assessor-Treasurer, 253-798-6111) antes de decirle al cliente que califica para años anteriores."), L("New for 2027 taxes (ESSB 6162): a $7,500 standard deduction per applicant (plus $7,500 for a spouse or partner), up to $6,000 rental income deduction, and all participants are exempt from the state school levy and local excess levies.", "Nuevo para los impuestos de 2027 (ESSB 6162): deducción estándar de $7,500 por solicitante (más $7,500 por cónyuge o pareja), deducción de hasta $6,000 por ingresos de alquiler, y todos los participantes quedan exentos del impuesto escolar estatal y de los impuestos locales adicionales.")], apply: L("Pierce County Assessor-Treasurer (piercecountywa.gov/696).", "Pierce County Assessor-Treasurer (piercecountywa.gov/696).") },
+    rules: [L("Exemption: age 61+ by Dec 31, or disabled", "Exención: 61+ al 31 de diciembre, o con discapacidad"), L("Deferral: age 60+ by Dec 31, or disabled", "Aplazamiento: 60+ al 31 de diciembre, o con discapacidad"), L("Owns and occupies the home", "Es dueño(a) y vive en la casa"), L("Apply every year with the Assessor-Treasurer", "Solicite cada año con el Assessor-Treasurer")], notes: [L("The limits use combined disposable income: annual income of the client, spouse and co-owners living in the home, minus certain costs allowed on the state worksheet (form DOR 63-0036). The screener compares gross income × 12, so clients slightly over may still qualify.", "Los límites usan el ingreso disponible combinado: ingreso anual del cliente, cónyuge y copropietarios que viven en la casa, menos ciertos gastos permitidos en la hoja estatal (formulario DOR 63-0036). La herramienta compara el ingreso bruto × 12, así que clientes un poco por encima aún pueden calificar."), L("Can be back-dated three years to help stop foreclosure.", "Puede aplicarse retroactivamente tres años para ayudar a detener una ejecución hipotecaria."), L("Limited Income Deferral: the State pays 50% of taxes as a lien.", "Aplazamiento por ingresos limitados: el Estado paga el 50% como gravamen."), L("Limits follow the year the taxes are due (Department of Revenue). Confirm with the agency (Pierce County Assessor-Treasurer, 253-798-6111) before telling a client they qualify for back years.", "Los límites siguen el año en que se pagan los impuestos (Departamento de Hacienda). Confirme con la agencia (Pierce County Assessor-Treasurer, 253-798-6111) antes de decirle al cliente que califica para años anteriores."), L("New for 2027 taxes (ESSB 6162): a $7,500 standard deduction per applicant (plus $7,500 for a spouse or partner), up to $6,000 rental income deduction, and all participants are exempt from the state school levy and local excess levies.", "Nuevo para los impuestos de 2027 (ESSB 6162): deducción estándar de $7,500 por solicitante (más $7,500 por cónyuge o pareja), deducción de hasta $6,000 por ingresos de alquiler, y todos los participantes quedan exentos del impuesto escolar estatal y de los impuestos locales adicionales.")], apply: L("Pierce County Assessor-Treasurer: https://www.piercecountywa.gov/91/Assessor---Treasurer (phone 253-798-6111).", "Pierce County Assessor-Treasurer: https://www.piercecountywa.gov/91/Assessor---Treasurer (teléfono 253-798-6111).") },
   "bus": { cat: "trans", name: L("Discount Bus Pass (Reduced Fare Permit)", "Pase de autobús con descuento (Permiso de Tarifa Reducida)"),
     covers: L("Reduced fares on regional transit.", "Tarifas reducidas en el transporte regional."),
     limits: [[L("Income", "Ingresos"), L("None — qualifies by status", "Ninguno — califica por condición")]], rules: [L("Age 65+, OR a disability shown by a Medicare card, an ADA paratransit card, or the RRFP form signed by a licensed provider", "65+, O discapacidad demostrada con tarjeta de Medicare, tarjeta de paratránsito ADA o formulario RRFP firmado por un proveedor con licencia"), L("Bring a photo ID", "Traiga identificación con foto")], notes: [], apply: L("Pierce Transit or any ORCA customer service center.", "Pierce Transit o cualquier centro de servicio ORCA.") },
@@ -1889,8 +1924,8 @@ $("#libSearch").addEventListener("input", e => renderLibrary(e.target.value));
 {
   const C = STD.credit;
   $("#creditsHelp").innerHTML = `
-    <p><b>What a credit is:</b> people earn work credits by working and paying Social Security tax. 1 credit = <b>${$f(C.amt)}</b> earned in ${C.year} (${$f(C.prevAmt)} in ${C.prevYear}). A person can earn up to <b>4 credits a year</b>. So <b>4 credits = about 1 year of work</b>.</p>
-    <p><b>Easiest way to check:</b> look at the client's Social Security Statement at <b>ssa.gov/myaccount</b>. It shows their credits.</p>
+    <p><b>What a credit is:</b> SSDI (Social Security Disability Insurance) is a monthly check for people who worked and paid Social Security tax before they became disabled. Social Security counts that work in "credits." 1 credit = <b>${$f(C.amt)}</b> earned in ${C.year} (${$f(C.prevAmt)} in ${C.prevYear}). A person can earn up to <b>4 credits a year</b>. So <b>4 credits = about 1 year of work</b>.</p>
+    <p><b>Easiest way to check:</b> the client can sign in to their <a href="https://www.ssa.gov/myaccount/" target="_blank" rel="noopener">online Social Security account</a> (called "my Social Security") and open their <b>Social Security Statement</b>. It shows their credits. Or they can call Social Security at 1-800-772-1213.</p>
     <p><b>How many they need</b> (use their age when the disability started):</p>
     <ol>
       <li><b>Under 24:</b> 6 credits (about 1½ years of work) in the 3 years before the disability started.</li>
@@ -1985,6 +2020,7 @@ const GL = [
  ["CG","Caregiver","For MAC and TSOA, an unpaid caregiver providing 40+ hours a week."],
  ["CLP","Community Living Program","Short-term funds for emergent needs; uses SCSA standards."],
  ["CN","Categorically Needy","Main Medicaid category, coverage group S02 for MAC."],
+ ["COFA","Compact of Free Association","Citizens of Micronesia, the Marshall Islands and Palau. They keep Apple Health, Medicare and Basic Food under the 2025 federal law (H.R. 1)."],
  ["COPES","Community Options Program Entry System","Medicaid long-term care at home, in an adult family home (AFH) or in assisted living (ALF). Not for nursing homes."],
  ["CR","Care Receiver","The client. MAC and TSOA count only the care receiver's income."],
  ["DDS","Disability Determination Services","State office that makes initial disability decisions for SSA."],
@@ -1992,6 +2028,7 @@ const GL = [
  ["DSHS","Department of Social and Health Services","Determines financial and functional eligibility for state programs."],
  ["Dyad","Client + caregiver","TSOA plan serving the client and unpaid caregiver together."],
  ["FCSP","Family Caregiver Support Program","Its burden scores must be met for MAC and TSOA with a caregiver."],
+ ["FAP","Food Assistance Program","Washington's state-funded food benefit. Refugees, asylees and similar groups who lost federal SNAP get the same amount through FAP."],
  ["FPL","Federal Poverty Level","2026: $15,960/yr for 1 person, +$5,680 per added person."],
  ["FRA","Full Retirement Age","67 for people born 1960 or later. SSDI converts to retirement at FRA."],
  ["HCS","Home & Community Services","DSHS division where clients apply for COPES."],
@@ -2022,6 +2059,7 @@ const GL = [
  ["SSA","Social Security Administration","Administers SSI, SSDI and Medicare enrollment."],
  ["SSD / SSDI","Social Security Disability Insurance","Work-credit-based disability benefit."],
  ["SSI","Supplemental Security Income","Needs-based cash aid for aged, blind or disabled people. Rules out Medically Needy."],
+ ["TPS","Temporary Protected Status","Permission to stay in the U.S. for safety reasons. Since the 2025 federal law (H.R. 1), people with TPS no longer get federal Apple Health, and their Medicare is ending."],
  ["TPU","Tacoma Public Utilities","Offers a 35% Discount Rate for customers 62 or older or with disability income."],
  ["TSOA","Tailored Supports for Older Adults","Supports for adults 55+ who are not on Medicaid CN/ABP."],
  ["TWP","Trial Work Period",`Months SSDI recipients can test work; a month counts at ${$f(STD.twp)}+ in ${STD.ssaYear}.`],
